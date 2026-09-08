@@ -1,0 +1,9 @@
+{
+  "name": "stacks-research-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A personal research slide library — Netlify site with serverless functions, a Google Sheet as the database, and Gemini AI.",
+  "dependencies": {
+    "pdf-parse": "^1.1.1"
+  }
+}
