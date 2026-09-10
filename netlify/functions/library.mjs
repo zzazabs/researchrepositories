@@ -1,5 +1,4 @@
-const WEBAPP_URL = process.env.SHEETS_WEBAPP_URL;
-const TOKEN = process.env.SHEETS_TOKEN || '';
+const CSV_URL = process.env.SHEETS_CSV_URL;
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -8,71 +7,65 @@ function json(body, status = 200) {
   });
 }
 
-async function callSheetGet() {
-  const url = new URL(WEBAPP_URL);
-  url.searchParams.set('token', TOKEN);
-  const res = await fetch(url.toString(), { redirect: 'follow' });
-  return res.json();
-}
-
-async function callSheetPost(payload) {
-  const res = await fetch(WEBAPP_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    redirect: 'follow',
-    body: JSON.stringify({ ...payload, token: TOKEN })
-  });
-  return res.json();
-}
-
-const ALLOWED_FIELDS = ['title', 'link', 'linkType', 'tldr', 'objective', 'summary', 'tags', 'contributor'];
-
-function pickFields(src) {
-  const out = {};
-  for (const key of ALLOWED_FIELDS) {
-    if (key in src) out[key] = src[key];
+// Minimal CSV parser: handles quoted fields, embedded commas/newlines, and "" escaped quotes.
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (inQuotes) {
+      if (char === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else { inQuotes = false; }
+      } else {
+        field += char;
+      }
+    } else {
+      if (char === '"') inQuotes = true;
+      else if (char === ',') { row.push(field); field = ''; }
+      else if (char === '\r') { /* skip, \n handles the line break */ }
+      else if (char === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else field += char;
+    }
   }
-  return out;
+  if (field.length || row.length) { row.push(field); rows.push(row); }
+  return rows;
 }
 
 export default async (req) => {
-  if (!WEBAPP_URL) {
-    return json({ error: 'SHEETS_WEBAPP_URL is not configured on the server' }, 500);
-  }
+  if (req.method !== 'GET') return json({ error: 'Method not allowed' }, 405);
+  if (!CSV_URL) return json({ error: 'SHEETS_CSV_URL is not configured on the server' }, 500);
 
   try {
-    if (req.method === 'GET') {
-      const data = await callSheetGet();
-      if (data.error) return json({ error: data.error }, 401);
-      return json(data);
-    }
+    const res = await fetch(CSV_URL, { redirect: 'follow' });
+    if (!res.ok) return json({ error: 'Could not fetch the published sheet (status ' + res.status + ')' }, 502);
+    const text = await res.text();
+    const rows = parseCSV(text);
+    if (rows.length < 2) return json({ entries: [] });
 
-    if (req.method === 'PATCH') {
-      let body;
-      try {
-        body = await req.json();
-      } catch (e) {
-        return json({ error: 'Invalid JSON body' }, 400);
-      }
-      const { row, ...updates } = body;
-      if (!row) return json({ error: 'Missing row' }, 400);
-      const entry = pickFields(updates);
-      const data = await callSheetPost({ action: 'update', row, entry });
-      if (data.error) return json({ error: data.error }, 502);
-      return json(data);
-    }
-
-    if (req.method === 'DELETE') {
-      const url = new URL(req.url);
-      const row = Number(url.searchParams.get('row'));
-      if (!row) return json({ error: 'Missing row' }, 400);
-      const data = await callSheetPost({ action: 'delete', row });
-      if (data.error) return json({ error: data.error }, 502);
-      return json(data);
-    }
-
-    return json({ error: 'Method not allowed' }, 405);
+    const dataRows = rows.slice(1); // skip header row
+    const entries = [];
+    dataRows.forEach((r, i) => {
+      if (!r.some((c) => c && c.trim())) return; // skip blank rows
+      entries.push({
+        row: i + 2, // matches the sheet's actual row number, for reference
+        title: r[0] || '',
+        link: r[1] || '',
+        linkType: r[2] || 'link',
+        tldr: r[3] || '',
+        objective: r[4] || '',
+        summary: r[5] || '',
+        tags: (r[6] || '').split(',').map((t) => t.trim()).filter(Boolean),
+        contributor: r[7] || '',
+        createdAt: r[8] || '',
+        updatedAt: r[9] || ''
+      });
+    });
+    entries.reverse(); // most recently added row shows first
+    return json({ entries });
   } catch (err) {
-    return json({ error: 'Could not reach the Google Sheet', detail: String(err.message || err) }, 502);
+    return json({ error: 'Could not reach the published sheet', detail: String(err.message || err) }, 502);
   }
 };

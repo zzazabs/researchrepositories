@@ -126,7 +126,7 @@
   <main>
     <section>
       <h2 class="view-title">Library</h2>
-      <p class="view-sub">Add new entries by typing a row into your Google Sheet. Browse, search, filter, edit, or delete here.</p>
+      <p class="view-sub">Add, edit, or remove entries directly in your Google Sheet — this reads it live.</p>
 
       <div class="library-layout">
         <div class="filter-panel">
@@ -147,19 +147,9 @@
 <div class="overlay" id="overlay"></div>
 <div class="drawer" id="drawer"></div>
 <div class="toast" id="toast"></div>
-<div class="modal-overlay" id="confirmModal">
-  <div class="modal-box">
-    <h3>Delete this entry?</h3>
-    <p>This removes the row from your Google Sheet. This can't be undone.</p>
-    <div class="modal-actions">
-      <button class="btn secondary" id="confirmCancel">Cancel</button>
-      <button class="btn" style="background:var(--maroon)" id="confirmDelete">Delete</button>
-    </div>
-  </div>
-</div>
 
 <script>
-const state = { entries: [], filters: { search:'', types:new Set(), tags:new Set() }, deleteTargetId: null };
+const state = { entries: [], filters: { search:'', types:new Set(), tags:new Set() } };
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 const TYPE_LABEL = { pdf:'PDF', gslides:'Slides', link:'Link' };
@@ -169,12 +159,6 @@ function showToast(msg){
   clearTimeout(showToast._h); showToast._h=setTimeout(()=>t.classList.remove('show'),2400);
 }
 function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str||''; return d.innerHTML; }
-function inferType(url){
-  if(!url) return 'link';
-  if(/\.pdf(\?|$)/i.test(url)) return 'pdf';
-  if(/docs\.google\.com\/presentation/i.test(url)) return 'gslides';
-  return 'link';
-}
 
 /* ---------- API ---------- */
 async function apiGetEntries(){
@@ -182,16 +166,6 @@ async function apiGetEntries(){
   const data = await res.json();
   if(!res.ok) throw new Error(data.error || 'Could not load the library');
   return (data.entries || []).map(e => ({ ...e, id: e.row }));
-}
-async function apiDeleteEntry(id){
-  const res = await fetch('/.netlify/functions/library?row=' + encodeURIComponent(id), { method:'DELETE' });
-  return res.json();
-}
-async function apiUpdateEntry(id, updates){
-  const res = await fetch('/.netlify/functions/library', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ row: id, ...updates }) });
-  const data = await res.json();
-  if(!res.ok) throw new Error(data.error || 'update failed');
-  return data;
 }
 
 /* ---------- Library ---------- */
@@ -297,104 +271,13 @@ function openDrawer(id){
       <div class="drawer-section"><h4>Added</h4><p>${date}${entry.contributor ? ' · ' + escapeHtml(entry.contributor) : ''}</p></div>
     </div>
     <div class="drawer-foot">
-      <button class="btn secondary" id="drawerEditBtn">Edit</button>
-      <button class="btn secondary" id="drawerDeleteBtn">Delete</button>
+      <span style="font-size:12px;color:var(--ink-soft);">To edit or remove this, update it directly in your Google Sheet.</span>
     </div>`;
   drawer.querySelector('.drawer-close').addEventListener('click', closeDrawer);
-  drawer.querySelector('#drawerEditBtn').addEventListener('click', () => openDrawerEdit(id));
-  drawer.querySelector('#drawerDeleteBtn').addEventListener('click', () => { state.deleteTargetId = id; $('#confirmModal').classList.add('show'); });
   $('#overlay').classList.add('show'); drawer.classList.add('show');
 }
 function closeDrawer(){ $('#overlay').classList.remove('show'); $('#drawer').classList.remove('show'); }
 $('#overlay').addEventListener('click', closeDrawer);
-$('#confirmCancel').addEventListener('click', () => { state.deleteTargetId = null; $('#confirmModal').classList.remove('show'); });
-$('#confirmDelete').addEventListener('click', async () => {
-  await apiDeleteEntry(state.deleteTargetId);
-  $('#confirmModal').classList.remove('show');
-  closeDrawer();
-  await loadAndRenderLibrary();
-  showToast('Entry deleted.');
-});
-
-/* ---------- Drawer edit mode ---------- */
-let editTags = [];
-function renderEditTags(){
-  const wrap = $('#editTagWrap');
-  if(!wrap) return;
-  $$('.chip', wrap).forEach(c => c.remove());
-  editTags.forEach(tag => {
-    const chip = document.createElement('span');
-    chip.className = 'chip';
-    chip.innerHTML = '<span></span><button type="button" aria-label="remove tag">&times;</button>';
-    chip.querySelector('span').textContent = tag;
-    chip.querySelector('button').addEventListener('click', () => { editTags = editTags.filter(t=>t!==tag); renderEditTags(); });
-    wrap.insertBefore(chip, $('#editTagInput'));
-  });
-}
-function openDrawerEdit(id){
-  const entry = state.entries.find(e => e.id === id);
-  if(!entry) return;
-  editTags = (entry.tags || []).slice();
-  const drawer = $('#drawer');
-  drawer.innerHTML = `
-    <div class="drawer-head">
-      <div><div class="accession">${accessionNumber(entry)}</div><h3>Edit entry</h3></div>
-      <button class="drawer-close" aria-label="Close">&times;</button>
-    </div>
-    <div class="drawer-body">
-      <div class="field"><label for="eTitle">Title</label><input type="text" id="eTitle" value="${escapeHtml(entry.title)}"></div>
-      <div class="field"><label for="eLink">Link</label><input type="url" id="eLink" value="${escapeHtml(entry.link||'')}"></div>
-      <div class="field"><label for="eTldr">TL;DR</label><textarea id="eTldr" style="min-height:44px;">${escapeHtml(entry.tldr)}</textarea></div>
-      <div class="field"><label for="eObjective">Goal / objective</label><textarea id="eObjective" style="min-height:44px;">${escapeHtml(entry.objective)}</textarea></div>
-      <div class="field"><label for="eSummary">Summary</label><textarea id="eSummary">${escapeHtml(entry.summary)}</textarea></div>
-      <div class="field">
-        <label for="editTagInput">Tags</label>
-        <div class="tag-input-wrap" id="editTagWrap"><input type="text" id="editTagInput" placeholder="type a tag and press enter"></div>
-      </div>
-      <div class="field"><label for="eContributor">Added by</label><input type="text" id="eContributor" value="${escapeHtml(entry.contributor||'')}"></div>
-    </div>
-    <div class="drawer-foot">
-      <button class="btn" id="drawerSaveBtn">Save changes</button>
-      <button class="btn secondary" id="drawerCancelBtn">Cancel</button>
-    </div>`;
-  drawer.querySelector('.drawer-close').addEventListener('click', closeDrawer);
-  drawer.querySelector('#drawerCancelBtn').addEventListener('click', () => openDrawer(id));
-  $('#editTagInput').addEventListener('keydown', (e) => {
-    if(e.key==='Enter' || e.key===','){
-      e.preventDefault();
-      const tag = e.target.value.trim().toLowerCase().replace(/^#/, '');
-      if(tag && !editTags.includes(tag)) editTags.push(tag);
-      e.target.value='';
-      renderEditTags();
-    }else if(e.key==='Backspace' && !e.target.value && editTags.length){
-      editTags.pop(); renderEditTags();
-    }
-  });
-  renderEditTags();
-
-  drawer.querySelector('#drawerSaveBtn').addEventListener('click', async () => {
-    const title = $('#eTitle').value.trim();
-    if(!title){ showToast('Title cannot be empty.'); return; }
-    const link = $('#eLink').value.trim();
-    const updates = {
-      title, link, linkType: inferType(link),
-      tldr: $('#eTldr').value.trim(), objective: $('#eObjective').value.trim(), summary: $('#eSummary').value.trim(),
-      tags: editTags.slice(), contributor: $('#eContributor').value.trim()
-    };
-    drawer.querySelector('#drawerSaveBtn').disabled = true;
-    try{
-      await apiUpdateEntry(id, updates);
-      await loadAndRenderLibrary();
-      showToast('Entry updated.');
-      openDrawer(id);
-    }catch(e){
-      showToast("Couldn't save changes — try again.");
-      drawer.querySelector('#drawerSaveBtn').disabled = false;
-    }
-  });
-
-  $('#overlay').classList.add('show'); drawer.classList.add('show');
-}
 
 /* ---------- Init ---------- */
 loadAndRenderLibrary();
