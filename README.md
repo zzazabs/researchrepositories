@@ -1,67 +1,47 @@
 # Stacks — a personal research library
 
-A small research catalog: paste a link to a report or slide deck, let AI
-read and summarize it, then search or ask questions across everything
-you've saved. Entries live in a Google Sheet, so you can fill it in by
-hand, edit it in the sheet, or add/edit through the app — both stay in
-sync because the sheet is the single source of truth.
+A simple research catalog backed by a Google Sheet. Add new entries by
+typing a row directly into the sheet. Use this app to browse, search,
+filter, edit, or delete entries — all changes go straight to the same
+sheet, live, with no delay.
 
 ## What's in here
 
 ```
-public/index.html                 the whole app (frontend)
-netlify/functions/library.mjs     save / list / update / delete entries (talks to your Sheet)
-netlify/functions/read-source.mjs read a link and summarize it with Gemini
-netlify/functions/ask.mjs         chat over your saved entries
-google-apps-script.gs             paste this into your Sheet's script editor
-netlify.toml                      tells Netlify where things are
-package.json                      the one dependency the functions need
+public/index.html             the whole app (frontend)
+netlify/functions/library.mjs reads, edits, and deletes rows in your Sheet
+google-apps-script.gs         paste this into your Sheet's script editor
+netlify.toml                  tells Netlify where things are
+package.json                  no external dependencies needed
 ```
 
 ## 1. Set up the Google Sheet
 
-You already have a sheet — the one behind the publish link you shared.
-That published CSV link is read-only and updates on a delay, so it can't
-be used for the app to write back into. Instead we'll add a small script
-directly to the sheet that reads and writes it live, with no delay.
-
-1. Open that spreadsheet with edit access.
-2. Make sure the first row has these headers, in this order:
+1. Open the spreadsheet you want to use as your library, with edit access.
+2. Make sure the first row has these headers, in this exact order:
    `Title | Link | Type | TLDR | Objective | Summary | Tags | Contributor | Created At | Updated At`
-   (if the sheet is empty, the script will add this row for you automatically)
+   (if the sheet is empty, the script adds this row automatically the
+   first time it runs)
 3. Go to **Extensions → Apps Script**.
 4. Delete whatever's in the editor and paste in the contents of
    `google-apps-script.gs` from this folder.
-5. Optional but recommended — set a shared secret so random people with
-   your URL can't read or write your sheet: click the gear icon
+5. Optional but recommended — stop random people from reading or editing
+   your sheet if they ever find the URL: click the gear icon
    (**Project Settings**) → **Script Properties** → **Add script property**
    → key `STACKS_TOKEN`, value: any random string you make up.
 6. Click **Deploy → New deployment**. Choose type **Web app**.
    - Execute as: **Me**
    - Who has access: **Anyone**
-7. Click **Deploy**. Google will ask you to authorize it — click through
-   (you may see an "unverified app" warning since this is your own
-   script; click **Advanced → Go to [project name] (unsafe)** to proceed,
-   this is expected for personal scripts).
-8. Copy the **Web app URL** it gives you (ends in `/exec`).
+7. Click **Deploy** and authorize it (click through the "unverified app"
+   warning — it's your own script, this is expected).
+8. Copy the **Web app URL** (ends in `/exec`).
 
-You can keep the sheet published as CSV too if that's useful elsewhere —
-it just won't be what this app reads from anymore.
-
-## 2. Get a free Gemini API key
-
-1. Go to [Google AI Studio](https://aistudio.google.com/apikey) and sign in.
-2. Click **Create API key** and copy it.
-
-## 3. Deploy to Netlify
-
-Functions need a real deploy (not the drag-and-drop upload box):
+## 2. Deploy to Netlify
 
 **Option A — connect a Git repo (recommended)**
 1. Push this folder to a new GitHub repository.
 2. In Netlify: **Add new site → Import an existing project**, pick the repo.
-3. Build settings are already set via `netlify.toml`.
-4. Deploy.
+3. Deploy — `netlify.toml` already has the right settings.
 
 **Option B — Netlify CLI**
 ```
@@ -71,7 +51,7 @@ netlify init
 netlify deploy --prod
 ```
 
-## 4. Add environment variables in Netlify
+## 3. Add environment variables in Netlify
 
 **Site settings → Environment variables → Add a variable:**
 
@@ -79,31 +59,33 @@ netlify deploy --prod
 |---|---|
 | `SHEETS_WEBAPP_URL` | the Apps Script Web App URL from step 1.8 |
 | `SHEETS_TOKEN` | the same value you set for `STACKS_TOKEN` in step 1.5 (leave blank if you skipped it) |
-| `GEMINI_API_KEY` | the key from step 2 |
 
 Redeploy after adding these (Netlify → Deploys → Trigger deploy).
 
-## Filling it in manually
+## Adding and editing entries
 
-Add a row directly in the sheet any time, in the same column order. Tags
-go in one cell, comma-separated (`onboarding, retention`). Leave "Created
-At" / "Updated At" blank if you like — the app doesn't require them to
-display an entry, though its own writes will fill them in automatically.
+- **New entries**: type a new row directly into the sheet, in the same
+  column order. Tags go in one cell, comma-separated
+  (`onboarding, retention`). Then hit **Refresh** in the app.
+- **Editing or deleting**: do it either place — directly in the sheet, or
+  by clicking an entry in the app and using Edit / Delete. Both write to
+  the same sheet, so they always stay in sync.
+
+## If something's not showing up
+
+Test the Apps Script connection directly: open your Web App URL in a
+browser tab, with `?token=YOUR_TOKEN` on the end (or no `?token=` at all
+if you skipped step 1.5). You should see raw JSON with your entries. If
+you don't, the problem is the Apps Script deployment, not Netlify — check
+that "Who has access" is set to **Anyone**, and that the URL in Netlify's
+`SHEETS_WEBAPP_URL` matches exactly (it should end in `/exec`, not
+`/edit`).
 
 ## Notes and limits
 
 - **Row numbers are the identifier.** The app refers to entries by their
-  sheet row. If you manually reorder or delete rows while editing
-  something in the app, refresh the page first to avoid the app pointing
-  at the wrong row.
-- **What gets auto-read**: public PDF links, plain web pages, and Google
-  Slides that are specifically "Published to the web." Private/shared
-  Slides can't be auto-read — paste the text in instead, or fill the form
-  by hand.
-- **Nothing but metadata is stored**, in the sheet's columns. The full
-  extracted text is used once to generate the summary, then discarded.
+  sheet row. If you reorder or delete rows manually while mid-edit in the
+  app, refresh first to avoid pointing at the wrong row.
 - **Security**: setting `STACKS_TOKEN` (step 1.5) is what stops a stranger
   who finds your Web App URL from reading or editing your sheet. Skipping
   it makes the sheet effectively public to anyone with the link.
-- **Cost**: Gemini's free tier should cover normal personal use at $0.
-  Netlify's free tier easily covers hosting and functions at this scale.

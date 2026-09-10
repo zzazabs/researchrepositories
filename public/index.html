@@ -31,10 +31,6 @@
   header.masthead{ border-bottom: 2px solid var(--ink); padding: 18px 28px 14px; display:flex; align-items:flex-end; justify-content:space-between; gap: 20px; flex-wrap: wrap; }
   .masthead-title{ font-family: var(--serif); font-weight: 700; font-size: 30px; display:flex; align-items:baseline; gap:10px; }
   .masthead-title small{ font-family: var(--sans); font-weight: 500; font-size: 13px; color: var(--ink-soft); }
-  nav.tabs{ display:flex; gap:2px; }
-  nav.tabs button{ background:none; border:1px solid transparent; padding: 9px 16px; font-size: 14px; font-weight: 600; color: var(--ink-soft); border-bottom: 2px solid transparent; }
-  nav.tabs button.active{ color: var(--ink); border-bottom: 2px solid var(--brass); }
-  nav.tabs button:hover{ color: var(--ink); }
   .util-row{ display:flex; gap:10px; align-items:center; }
   .util-btn{ background:none; border:1px solid var(--line-strong); padding: 6px 11px; border-radius: var(--radius); font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
   .util-btn:hover{ color: var(--ink); border-color: var(--ink); }
@@ -43,15 +39,9 @@
   main{ flex:1; padding: 24px 28px 60px; max-width: 1180px; width:100%; margin:0 auto; }
   h2.view-title{ font-family: var(--serif); font-size: 22px; font-weight:600; margin: 0 0 4px; }
   p.view-sub{ color: var(--ink-soft); margin: 0 0 24px; max-width: 62ch; }
-  .view{ display:none; } .view.active{ display:block; }
 
-  .upload-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-  @media (max-width: 860px){ .upload-grid{ grid-template-columns: 1fr; } }
-  .panel{ background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
-  .panel h3{ font-family: var(--serif); font-size: 16px; font-weight:600; margin: 0 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
   .field{ margin-bottom: 16px; }
   .field label{ display:block; font-size: 12.5px; font-weight:600; color: var(--ink-soft); margin-bottom: 5px; }
-  .field .hint{ font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
   .field input[type=text], .field input[type=url], .field textarea{ width:100%; padding: 9px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: #fff; color: var(--ink); }
   .field textarea{ resize: vertical; min-height: 60px; font-family: var(--sans); }
 
@@ -60,20 +50,12 @@
   .btn:disabled{ background: var(--line-strong); color: #fff; cursor: not-allowed; }
   .btn.secondary{ background: none; color: var(--ink); border: 1px solid var(--ink); }
   .btn.secondary:hover{ background: var(--paper-dark); }
-  .btn.brass{ background: var(--brass); } .btn.brass:hover{ background: var(--brass-dark); }
-
-  .ai-status{ margin-top: 12px; font-size: 12.5px; color: var(--ink-soft); display:flex; align-items:center; gap:8px; min-height: 18px; }
-  .spinner{ width:13px; height:13px; border-radius:50%; border: 2px solid var(--line-strong); border-top-color: var(--brass); animation: spin .7s linear infinite; flex: none; }
-  @keyframes spin{ to{ transform: rotate(360deg); } }
 
   .tag-input-wrap{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 7px 8px; background:#fff; }
   .tag-input-wrap input{ border:none; outline:none; flex:1; min-width: 90px; padding:3px; font-size:14px; }
   .chip{ background: var(--paper-dark); border: 1px solid var(--line-strong); padding: 3px 9px; border-radius: 12px; font-size: 12.5px; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
   .chip button{ background:none; border:none; color: var(--ink-soft); font-size:13px; line-height:1; padding:0; }
   .chip button:hover{ color: var(--maroon); }
-
-  .form-actions{ display:flex; gap:10px; margin-top: 20px; align-items:center; }
-  .save-msg{ font-size: 12.5px; color: var(--sage); font-weight:600; }
 
   .library-layout{ display:grid; grid-template-columns: 220px 1fr; gap: 28px; align-items:start; }
   @media (max-width: 860px){ .library-layout{ grid-template-columns: 1fr; } }
@@ -120,17 +102,6 @@
   .drawer-foot{ padding: 14px 22px; border-top:1px solid var(--line); display:flex; gap:10px; justify-content:flex-end; }
   .link-row{ font-size:13.5px; word-break:break-all; }
 
-  .ask-layout{ display:flex; flex-direction:column; height: 62vh; min-height: 420px; }
-  .chat-log{ flex:1; overflow-y:auto; border:1px solid var(--line); border-radius: var(--radius); background: var(--card-bg); padding: 18px 20px; display:flex; flex-direction:column; gap:16px; }
-  .chat-msg{ max-width: 78%; } .chat-msg.user{ align-self:flex-end; text-align:right; }
-  .chat-msg .bubble{ display:inline-block; text-align:left; padding: 10px 14px; border-radius: var(--radius); font-size: 14px; line-height:1.55; }
-  .chat-msg.user .bubble{ background: var(--ink); color: var(--paper); }
-  .chat-msg.ai .bubble{ background: #fff; border: 1px solid var(--line); }
-  .chat-empty{ margin:auto; text-align:center; color: var(--ink-soft); max-width: 40ch; }
-  .chat-empty strong{ display:block; font-family: var(--serif); font-size:17px; color:var(--ink); margin-bottom:6px; }
-  .ask-input-row{ display:flex; gap:10px; margin-top: 14px; }
-  .ask-input-row textarea{ flex:1; border:1px solid var(--line-strong); border-radius: var(--radius); padding: 10px 12px; font-size: 14px; resize:none; min-height: 46px; max-height:120px; background:#fff; }
-
   .toast{ position:fixed; bottom: 22px; left:50%; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 18px; border-radius: var(--radius); font-size: 13.5px; z-index: 60; opacity:0; pointer-events:none; transition: opacity .2s ease; }
   .toast.show{ opacity:1; }
 
@@ -146,76 +117,17 @@
 <div id="app">
   <header class="masthead">
     <div class="masthead-title">Stacks <small>a research library</small></div>
-    <nav class="tabs">
-      <button data-view="upload" class="active">Upload</button>
-      <button data-view="library">Library</button>
-      <button data-view="ask">Ask</button>
-    </nav>
     <div class="util-row">
-      <span class="storage-badge">Stored in your Netlify project</span>
-      <button class="util-btn" id="sampleBtn">Load sample entries</button>
+      <span class="storage-badge">Synced with your Google Sheet</span>
+      <button class="util-btn" id="refreshBtn">Refresh</button>
     </div>
   </header>
 
   <main>
-    <section class="view active" id="view-upload">
-      <h2 class="view-title">Add to the library</h2>
-      <p class="view-sub">Paste a link to the report or slide deck. Stacks stores the link and your notes — never the file itself.</p>
-
-      <div class="upload-grid">
-        <div class="panel">
-          <h3>1. Source</h3>
-          <div class="field">
-            <label for="sourceLink">Link to the report or slide deck</label>
-            <input type="url" id="sourceLink" placeholder="https://... (PDF link, Google Slides, doc, etc.)">
-            <div class="hint">Public PDF links usually read automatically. Private Google Slides links can't be — paste text below instead, or fill the fields in by hand.</div>
-          </div>
-          <div class="field">
-            <label for="pastedText">Or paste text to read (optional)</label>
-            <textarea id="pastedText" placeholder="Paste slide notes, an abstract, or key text for Stacks to read and summarize."></textarea>
-          </div>
-          <button class="btn brass" id="readBtn">Read with AI</button>
-          <div class="ai-status" id="aiStatus"></div>
-        </div>
-
-        <div class="panel">
-          <h3>2. Catalog entry</h3>
-          <div class="field">
-            <label for="fTitle">Title</label>
-            <input type="text" id="fTitle" placeholder="e.g. Checkout drop-off study, Q3">
-          </div>
-          <div class="field">
-            <label for="fTldr">TL;DR</label>
-            <textarea id="fTldr" style="min-height:44px;" placeholder="One line — what is this and what did it find?"></textarea>
-          </div>
-          <div class="field">
-            <label for="fObjective">Goal / objective</label>
-            <textarea id="fObjective" style="min-height:44px;" placeholder="What was this research trying to answer?"></textarea>
-          </div>
-          <div class="field">
-            <label for="fSummary">Summary</label>
-            <textarea id="fSummary" placeholder="A few sentences with more detail."></textarea>
-          </div>
-          <div class="field">
-            <label for="tagInput">Tags</label>
-            <div class="tag-input-wrap" id="tagWrap"><input type="text" id="tagInput" placeholder="type a tag and press enter"></div>
-          </div>
-          <div class="field">
-            <label for="fContributor">Added by</label>
-            <input type="text" id="fContributor" placeholder="your name (optional)">
-          </div>
-          <div class="form-actions">
-            <button class="btn" id="saveBtn">Save entry</button>
-            <button class="btn secondary" id="clearBtn">Clear form</button>
-            <span class="save-msg" id="saveMsg"></span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="view" id="view-library">
+    <section>
       <h2 class="view-title">Library</h2>
-      <p class="view-sub">Browse, search, and filter everything you've catalogued.</p>
+      <p class="view-sub">Add new entries by typing a row into your Google Sheet. Browse, search, filter, edit, or delete here.</p>
+
       <div class="library-layout">
         <div class="filter-panel">
           <div class="filter-block"><h4>Search</h4><input type="text" class="search-box" id="searchBox" placeholder="Search title, tags, summary..."></div>
@@ -229,20 +141,6 @@
         </div>
       </div>
     </section>
-
-    <section class="view" id="view-ask">
-      <h2 class="view-title">Ask the library</h2>
-      <p class="view-sub">Ask a question in plain language — Stacks looks across your catalogued entries for an answer.</p>
-      <div class="ask-layout">
-        <div class="chat-log" id="chatLog">
-          <div class="chat-empty"><strong>Nothing asked yet</strong>Try "what have we learned about onboarding drop-off" or "which reports touch on pricing".</div>
-        </div>
-        <div class="ask-input-row">
-          <textarea id="chatInput" placeholder="Ask about your research..."></textarea>
-          <button class="btn brass" id="chatSendBtn">Ask</button>
-        </div>
-      </div>
-    </section>
   </main>
 </div>
 
@@ -252,7 +150,7 @@
 <div class="modal-overlay" id="confirmModal">
   <div class="modal-box">
     <h3>Delete this entry?</h3>
-    <p>This removes it from your library. This can't be undone.</p>
+    <p>This removes the row from your Google Sheet. This can't be undone.</p>
     <div class="modal-actions">
       <button class="btn secondary" id="confirmCancel">Cancel</button>
       <button class="btn" style="background:var(--maroon)" id="confirmDelete">Delete</button>
@@ -261,7 +159,7 @@
 </div>
 
 <script>
-const state = { entries: [], tags: [], filters: { search:'', types:new Set(), tags:new Set() }, chatHistory: [], deleteTargetId: null };
+const state = { entries: [], filters: { search:'', types:new Set(), tags:new Set() }, deleteTargetId: null };
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 const TYPE_LABEL = { pdf:'PDF', gslides:'Slides', link:'Link' };
@@ -282,12 +180,8 @@ function inferType(url){
 async function apiGetEntries(){
   const res = await fetch('/.netlify/functions/library');
   const data = await res.json();
+  if(!res.ok) throw new Error(data.error || 'Could not load the library');
   return (data.entries || []).map(e => ({ ...e, id: e.row }));
-}
-async function apiSaveEntry(entry){
-  const res = await fetch('/.netlify/functions/library', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(entry) });
-  if(!res.ok) throw new Error('save failed');
-  return res.json();
 }
 async function apiDeleteEntry(id){
   const res = await fetch('/.netlify/functions/library?row=' + encodeURIComponent(id), { method:'DELETE' });
@@ -299,98 +193,6 @@ async function apiUpdateEntry(id, updates){
   if(!res.ok) throw new Error(data.error || 'update failed');
   return data;
 }
-async function apiReadSource(payload){
-  const res = await fetch('/.netlify/functions/read-source', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload) });
-  const data = await res.json();
-  if(!res.ok) throw new Error(data.error || 'read failed');
-  return data;
-}
-async function apiAsk(question){
-  const res = await fetch('/.netlify/functions/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ question }) });
-  const data = await res.json();
-  if(!res.ok) throw new Error(data.error || 'ask failed');
-  return data;
-}
-
-/* ---------- Upload ---------- */
-function setAiStatus(html, spinning){
-  $('#aiStatus').innerHTML = (spinning ? '<span class="spinner"></span>' : '') + '<span>' + html + '</span>';
-}
-$('#readBtn').addEventListener('click', async () => {
-  const url = $('#sourceLink').value.trim();
-  const pasted = $('#pastedText').value.trim();
-  if(!url && !pasted){ showToast('Add a link or paste some text first.'); return; }
-  $('#readBtn').disabled = true;
-  setAiStatus('Reading and summarizing...', true);
-  try{
-    const titleHint = $('#fTitle').value || url;
-    const data = await apiReadSource({ url, pastedText: pasted, titleHint });
-    if(!$('#fTitle').value) $('#fTitle').value = titleHint;
-    $('#fTldr').value = data.tldr || '';
-    $('#fObjective').value = data.objective || '';
-    $('#fSummary').value = data.summary || '';
-    (data.tags || []).forEach(addTag);
-    setAiStatus('Done — review the fields on the right before saving.', false);
-  }catch(err){
-    setAiStatus(err.message || "Couldn't read that automatically — fill the fields in by hand.", false);
-  }finally{
-    $('#readBtn').disabled = false;
-  }
-});
-
-function renderTags(){
-  const wrap = $('#tagWrap');
-  $$('.chip', wrap).forEach(c => c.remove());
-  state.tags.forEach(tag => {
-    const chip = document.createElement('span');
-    chip.className = 'chip';
-    chip.innerHTML = '<span></span><button type="button" aria-label="remove tag">&times;</button>';
-    chip.querySelector('span').textContent = tag;
-    chip.querySelector('button').addEventListener('click', () => { state.tags = state.tags.filter(t=>t!==tag); renderTags(); });
-    wrap.insertBefore(chip, $('#tagInput'));
-  });
-}
-function addTag(raw){
-  const tag = (raw||'').trim().toLowerCase().replace(/^#/, '');
-  if(!tag || state.tags.includes(tag)) return;
-  state.tags.push(tag); renderTags();
-}
-$('#tagInput').addEventListener('keydown', (e) => {
-  if(e.key==='Enter' || e.key===','){ e.preventDefault(); addTag(e.target.value); e.target.value=''; }
-  else if(e.key==='Backspace' && !e.target.value && state.tags.length){ state.tags.pop(); renderTags(); }
-});
-
-function clearUploadForm(){
-  state.tags = [];
-  $('#sourceLink').value=''; $('#pastedText').value='';
-  $('#fTitle').value=''; $('#fTldr').value=''; $('#fObjective').value=''; $('#fSummary').value=''; $('#fContributor').value='';
-  $('#tagInput').value='';
-  setAiStatus('', false);
-  renderTags();
-}
-$('#clearBtn').addEventListener('click', clearUploadForm);
-
-$('#saveBtn').addEventListener('click', async () => {
-  const title = $('#fTitle').value.trim();
-  if(!title){ showToast('Give this entry a title first.'); $('#fTitle').focus(); return; }
-  const link = $('#sourceLink').value.trim();
-  const entry = {
-    title, link, linkType: inferType(link),
-    tldr: $('#fTldr').value.trim(), objective: $('#fObjective').value.trim(), summary: $('#fSummary').value.trim(),
-    tags: state.tags.slice(), contributor: $('#fContributor').value.trim()
-  };
-  $('#saveBtn').disabled = true;
-  try{
-    await apiSaveEntry(entry);
-    showToast('Saved to your library.');
-    clearUploadForm();
-    await loadAndRenderLibrary();
-  }catch(e){
-    showToast("Couldn't save — try again.");
-  }finally{
-    $('#saveBtn').disabled = false;
-  }
-});
 
 /* ---------- Library ---------- */
 function accessionNumber(entry){
@@ -443,16 +245,16 @@ function renderCards(){
   const filtered = state.entries.filter(matchesFilters);
   $('#entryCount').textContent = filtered.length + ' of ' + state.entries.length + ' entries';
   grid.innerHTML = '';
-  if(!state.entries.length){ grid.innerHTML = '<div class="empty-state"><strong>Your library is empty</strong>Add your first report or slide deck from the Upload tab.</div>'; return; }
+  if(!state.entries.length){ grid.innerHTML = '<div class="empty-state"><strong>Your library is empty</strong>Add a row to your Google Sheet, then hit Refresh.</div>'; return; }
   if(!filtered.length){ grid.innerHTML = '<div class="empty-state"><strong>No matches</strong>Try clearing a filter or searching different terms.</div>'; return; }
   filtered.forEach(entry => {
     const card = document.createElement('div');
     card.className = 'entry-card';
-    const date = new Date(entry.createdAt).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' });
+    const date = entry.createdAt ? new Date(entry.createdAt).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }) : '';
     card.innerHTML = `
       <div class="accession">${accessionNumber(entry)}</div>
       <div class="entry-main">
-        <span class="type-glyph ${entry.linkType}">${TYPE_LABEL[entry.linkType] || entry.linkType}</span>
+        <span class="type-glyph ${entry.linkType}">${TYPE_LABEL[entry.linkType] || entry.linkType || 'Link'}</span>
         <p class="entry-title">${escapeHtml(entry.title)}</p>
         <p class="entry-tldr">${escapeHtml(entry.tldr || 'No summary yet.')}</p>
         <div class="entry-tags">${(entry.tags||[]).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}</div>
@@ -463,17 +265,23 @@ function renderCards(){
   });
 }
 async function loadAndRenderLibrary(){
-  state.entries = await apiGetEntries();
-  renderTypeFilters(); renderTagFilters(); renderCards();
+  try{
+    state.entries = await apiGetEntries();
+    renderTypeFilters(); renderTagFilters(); renderCards();
+  }catch(e){
+    $('#cardGrid').innerHTML = '<div class="empty-state"><strong>Could not load the library</strong>' + escapeHtml(e.message) + '</div>';
+    $('#entryCount').textContent = '';
+  }
 }
 $('#searchBox').addEventListener('input', (e) => { state.filters.search = e.target.value; renderCards(); });
 $('#clearFiltersBtn').addEventListener('click', () => { state.filters = { search:'', types:new Set(), tags:new Set() }; $('#searchBox').value=''; renderTypeFilters(); renderTagFilters(); renderCards(); });
+$('#refreshBtn').addEventListener('click', async () => { $('#refreshBtn').disabled = true; await loadAndRenderLibrary(); $('#refreshBtn').disabled = false; showToast('Refreshed.'); });
 
 /* ---------- Drawer ---------- */
 function openDrawer(id){
   const entry = state.entries.find(e => e.id === id);
   if(!entry) return;
-  const date = new Date(entry.createdAt).toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' });
+  const date = entry.createdAt ? new Date(entry.createdAt).toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' }) : 'Unknown';
   const drawer = $('#drawer');
   drawer.innerHTML = `
     <div class="drawer-head">
@@ -499,6 +307,14 @@ function openDrawer(id){
 }
 function closeDrawer(){ $('#overlay').classList.remove('show'); $('#drawer').classList.remove('show'); }
 $('#overlay').addEventListener('click', closeDrawer);
+$('#confirmCancel').addEventListener('click', () => { state.deleteTargetId = null; $('#confirmModal').classList.remove('show'); });
+$('#confirmDelete').addEventListener('click', async () => {
+  await apiDeleteEntry(state.deleteTargetId);
+  $('#confirmModal').classList.remove('show');
+  closeDrawer();
+  await loadAndRenderLibrary();
+  showToast('Entry deleted.');
+});
 
 /* ---------- Drawer edit mode ---------- */
 let editTags = [];
@@ -579,98 +395,9 @@ function openDrawerEdit(id){
 
   $('#overlay').classList.add('show'); drawer.classList.add('show');
 }
-$('#confirmCancel').addEventListener('click', () => { state.deleteTargetId = null; $('#confirmModal').classList.remove('show'); });
-$('#confirmDelete').addEventListener('click', async () => {
-  await apiDeleteEntry(state.deleteTargetId);
-  $('#confirmModal').classList.remove('show');
-  closeDrawer();
-  await loadAndRenderLibrary();
-  showToast('Entry deleted.');
-});
-
-/* ---------- Ask ---------- */
-function renderChat(){
-  const log = $('#chatLog');
-  if(!state.chatHistory.length){ log.innerHTML = '<div class="chat-empty"><strong>Nothing asked yet</strong>Try "what have we learned about onboarding drop-off" or "which reports touch on pricing".</div>'; return; }
-  log.innerHTML = '';
-  state.chatHistory.forEach(msg => {
-    const row = document.createElement('div');
-    row.className = 'chat-msg ' + msg.role;
-    row.innerHTML = `<div class="bubble">${escapeHtml(msg.text)}</div>`;
-    log.appendChild(row);
-  });
-  log.scrollTop = log.scrollHeight;
-}
-async function sendChat(){
-  const input = $('#chatInput');
-  const text = input.value.trim();
-  if(!text) return;
-  input.value = '';
-  state.chatHistory.push({ role:'user', text });
-  state.chatHistory.push({ role:'ai', text:'Thinking...' });
-  renderChat();
-  try{
-    const data = await apiAsk(text);
-    state.chatHistory[state.chatHistory.length-1] = { role:'ai', text: data.answer || "I couldn't find anything relevant." };
-  }catch(e){
-    state.chatHistory[state.chatHistory.length-1] = { role:'ai', text: 'Something went wrong reaching the AI. Please try again.' };
-  }
-  renderChat();
-}
-$('#chatSendBtn').addEventListener('click', sendChat);
-$('#chatInput').addEventListener('keydown', (e) => { if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); } });
-
-/* ---------- Sample data ---------- */
-const SAMPLE_ENTRIES = [
-  { title:'Checkout drop-off study, Q3', linkType:'pdf', link:'https://example.com/reports/checkout-dropoff-q3.pdf', tldr:'Most drop-off happens at the payment method step, not at price shock as assumed.', objective:'Understand where and why users abandon checkout on mobile.', summary:'Session recordings and 12 interviews showed users hesitate most when choosing a payment method, largely due to unclear surcharge disclosure.', tags:['checkout','payments','mobile','drop-off'], contributor:'Dara N.' },
-  { title:'Onboarding flow usability test', linkType:'gslides', link:'https://docs.google.com/presentation/d/placeholder-onboarding/edit', tldr:'New users skip the preference step entirely when it is not framed as required.', objective:'Test comprehension and completion of the redesigned onboarding flow.', summary:'Moderated usability sessions with 8 first-time users found the optional preference screen was skipped by nearly everyone.', tags:['onboarding','personalization','usability'], contributor:'Rafi P.' },
-  { title:'OTA partner perception research', linkType:'gslides', link:'https://docs.google.com/presentation/d/placeholder-ota/edit', tldr:'Partners see us as reliable but slow to respond to integration requests.', objective:'Understand how OTA partners perceive our platform and support.', summary:'Interviews with 6 partner-side stakeholders surfaced praise for stability alongside frustration with slow support turnaround.', tags:['partnerships','ota','perception','support'], contributor:'Izzan' },
-  { title:'Search relevance perception survey', linkType:'pdf', link:'https://example.com/reports/search-relevance.pdf', tldr:'Users trust price sorting far more than relevance sorting.', objective:'Measure how much users trust the default search ranking.', summary:'A 340-respondent survey found relevance sort felt opaque, while price sort felt fair even with similar results.', tags:['search','trust','ranking','survey'], contributor:'Dara N.' },
-  { title:'Refund flow pain points', linkType:'gslides', link:'https://docs.google.com/presentation/d/placeholder-refunds/edit', tldr:'Users abandon refund requests when status updates disappear after submission.', objective:'Identify friction points across the self-service refund journey.', summary:'A diary study found the biggest anxiety source was lack of visible status after submitting a request.', tags:['refunds','support','trust','status'], contributor:'Nadia S.' },
-  { title:'Notification fatigue audit', linkType:'link', link:'https://example.com/notes/notification-fatigue', tldr:'Push opt-out spiked after a promo campaign sent 3 messages in one day.', objective:'Understand rising notification opt-out rates.', summary:'Cross-referencing opt-out timestamps against campaign logs showed a clear spike tied to high-frequency promotional sends.', tags:['notifications','retention','crm'], contributor:'Rafi P.' },
-  { title:'Dark mode adoption research', linkType:'pdf', link:'https://example.com/reports/dark-mode.pdf', tldr:'Dark mode requests come mostly from evening sessions, not accessibility needs.', objective:'Decide whether dark mode is worth prioritizing this quarter.', summary:'Review mining and a short survey found requests cluster around late-night usage, suggesting comfort over accessibility.', tags:['dark-mode','accessibility','ui'], contributor:'Izzan' },
-  { title:'Accessibility audit — booking flow', linkType:'pdf', link:'https://example.com/reports/a11y-booking.pdf', tldr:'Screen reader users cannot complete date selection without sighted assistance.', objective:'Assess WCAG conformance of the core booking flow.', summary:'A manual audit plus sessions with screen reader users found the date picker lacks proper labeling and has keyboard traps.', tags:['accessibility','booking','wcag'], contributor:'Nadia S.' },
-  { title:'Loyalty program concept test', linkType:'gslides', link:'https://docs.google.com/presentation/d/placeholder-loyalty/edit', tldr:'A tiered points system tested better than flat cashback for repeat bookers.', objective:'Compare two loyalty program concepts before committing engineering scope.', summary:'Concept testing with 45 frequent bookers found tiers created a stronger sense of progress than flat cashback.', tags:['loyalty','retention','concept-test'], contributor:'Dara N.' },
-  { title:'Pricing perception research', linkType:'gslides', link:'https://docs.google.com/presentation/d/placeholder-pricing/edit', tldr:'Bundled pricing is perceived as cheaper even when the itemized total is identical.', objective:'Understand how pricing presentation affects perceived value.', summary:'An experiment comparing bundled versus itemized pricing found bundled framing scored higher on "feels like a good deal".', tags:['pricing','perception','experiment'], contributor:'Rafi P.' }
-];
-$('#sampleBtn').addEventListener('click', async () => {
-  $('#sampleBtn').disabled = true;
-  const existingTitles = new Set(state.entries.map(e => e.title));
-  let added = 0;
-  for(const s of SAMPLE_ENTRIES){
-    if(existingTitles.has(s.title)) continue;
-    await apiSaveEntry(s);
-    added++;
-  }
-  await loadAndRenderLibrary();
-  $('#sampleBtn').disabled = false;
-  if(added){
-    showToast('Added ' + added + ' sample entr' + (added===1?'y':'ies') + '.');
-    $$('nav.tabs button').forEach(b=>b.classList.remove('active'));
-    $('nav.tabs button[data-view="library"]').classList.add('active');
-    $$('.view').forEach(v=>v.classList.remove('active'));
-    $('#view-library').classList.add('active');
-  }else{
-    showToast('Sample entries are already in your library.');
-  }
-});
-
-/* ---------- View switching ---------- */
-$$('nav.tabs button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    $$('nav.tabs button').forEach(b=>b.classList.remove('active'));
-    btn.classList.add('active');
-    $$('.view').forEach(v=>v.classList.remove('active'));
-    $('#view-' + btn.dataset.view).classList.add('active');
-    if(btn.dataset.view === 'library') loadAndRenderLibrary();
-  });
-});
 
 /* ---------- Init ---------- */
-(async function init(){
-  renderTags();
-  await loadAndRenderLibrary();
-})();
+loadAndRenderLibrary();
 </script>
 </body>
 </html>

@@ -6,6 +6,9 @@
  * README for the exact steps). This script is the only thing that talks
  * directly to the sheet — the Netlify app calls it over HTTPS.
  *
+ * New entries are added by typing a new row directly into the sheet.
+ * The app can read, edit, and delete rows, but doesn't create new ones.
+ *
  * Expected columns, in this exact order, starting at column A:
  * Title | Link | Type | TLDR | Objective | Summary | Tags | Contributor | Created At | Updated At
  *
@@ -99,16 +102,6 @@ function doPost(e) {
     return jsonOut_({ error: 'Unauthorized' });
   }
   const sheet = getSheet_();
-
-  if (body.action === 'create') {
-    const now = new Date().toISOString();
-    const entry = body.entry || {};
-    entry.createdAt = now;
-    entry.updatedAt = now;
-    sheet.appendRow(entryToRow_(entry));
-    const row = sheet.getLastRow();
-    return jsonOut_({ entry: rowToEntry_(entryToRow_(entry), row) });
-  }
 
   if (body.action === 'update') {
     const row = body.row;

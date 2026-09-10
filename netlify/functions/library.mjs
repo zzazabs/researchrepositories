@@ -47,23 +47,6 @@ export default async (req) => {
       return json(data);
     }
 
-    if (req.method === 'POST') {
-      let body;
-      try {
-        body = await req.json();
-      } catch (e) {
-        return json({ error: 'Invalid JSON body' }, 400);
-      }
-      if (!body.title || typeof body.title !== 'string') {
-        return json({ error: 'A title is required' }, 400);
-      }
-      const entry = pickFields(body);
-      entry.tags = Array.isArray(body.tags) ? body.tags.slice(0, 12) : [];
-      const data = await callSheetPost({ action: 'create', entry });
-      if (data.error) return json({ error: data.error }, 502);
-      return json(data, 201);
-    }
-
     if (req.method === 'PATCH') {
       let body;
       try {
