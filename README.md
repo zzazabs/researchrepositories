@@ -8,10 +8,11 @@ script deployment, nothing to authorize.
 ## What's in here
 
 ```
-public/index.html             the whole app (frontend)
-netlify/functions/library.mjs fetches and parses your published sheet
-netlify.toml                  tells Netlify where things are
-package.json                  no external dependencies needed
+public/index.html               the whole app (frontend)
+netlify/functions/library.mjs   fetches and parses your published sheet
+netlify/functions/playlists.mjs your playlists, stored via Netlify Blobs
+netlify.toml                    tells Netlify where things are
+package.json                    dependency for playlist storage
 ```
 
 ## 1. Publish your sheet as CSV
@@ -61,8 +62,18 @@ Then hit **Refresh** in the app to pull the latest version.
 
 ## Notes and limits
 
-- **This is read-only from the app's side.** There's no Edit or Delete
-  button in the UI anymore — that all happens in the sheet.
+- **This is read-only from the app's side**, for the library itself.
+  There's no Edit or Delete button on report entries — that happens in
+  the sheet. Playlists are different: those are fully managed in the
+  app (create, rename, delete, add/remove reports) since they're your
+  own personal organization, not part of the shared research data.
+- **Playlists live in Netlify's own storage** (Netlify Blobs), separate
+  from the Google Sheet. No setup needed — it works automatically once
+  deployed on Netlify. Playlists reference reports by their sheet row
+  number, so if you delete a row from the sheet, it'll just quietly
+  disappear from any playlist it was in.
+- **Dark mode** is a per-browser preference (saved in that browser only,
+  via `localStorage`) — toggled with the moon/sun icon in the header.
 - **Publishing has a short delay.** Google refreshes a published CSV
   every few minutes, not instantly, so a change you just made might not
   show up until you wait a bit and hit Refresh again.

@@ -18,6 +18,19 @@
     --focus: #2E5AAC; --radius: 3px;
     --serif: 'Source Serif 4', Georgia, serif; --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   }
+  html[data-theme="dark"]{
+    --paper: #1C2027; --paper-dark: #262B34; --paper-darker: #2F3540;
+    --ink: #E9E4D6; --ink-soft: #9B9788;
+    --brass: #C79A4B; --brass-dark: #DDB268;
+    --sage: #8AA07E; --maroon: #C97B71;
+    --line: #3A4048; --line-strong: #4B525C;
+    --card-bg: #232830; --shadow-drawer: -8px 0 24px rgba(0,0,0,0.4);
+    --focus: #6E9CE8;
+  }
+  html[data-theme="dark"] .field input[type=text], html[data-theme="dark"] .field input[type=url],
+  html[data-theme="dark"] .field textarea, html[data-theme="dark"] .search-box, html[data-theme="dark"] .tag-input-wrap{
+    background: var(--paper-darker); color: var(--ink);
+  }
   *{ box-sizing: border-box; }
   html,body{ height:100%; }
   body{ margin:0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
@@ -73,7 +86,7 @@
 
   .entry-count{ font-size: 13px; color: var(--ink-soft); margin-bottom: 14px; }
   .card-grid{ display:flex; flex-direction:column; gap:12px; }
-  .entry-card{ background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; cursor:pointer; display:grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items:start; }
+  .entry-card{ background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; cursor:pointer; display:grid; grid-template-columns: 52px 1fr auto; gap: 14px; align-items:start; position:relative; }
   .entry-card:hover{ border-color: var(--brass); }
   .accession{ font-family: var(--serif); font-size: 12px; color: var(--ink-soft); padding-top: 2px; }
   .entry-main .entry-title{ font-family: var(--serif); font-size: 17px; font-weight:600; margin:0 0 3px; }
@@ -111,20 +124,58 @@
   .modal-box h3{ font-family:var(--serif); margin:0 0 10px; font-size:18px; }
   .modal-box p{ font-size:13.5px; color: var(--ink-soft); margin:0 0 18px; }
   .modal-actions{ display:flex; justify-content:flex-end; gap:10px; }
+
+  .theme-toggle{ background:none; border:1px solid var(--line-strong); width:32px; height:32px; border-radius:50%; font-size:14px; display:flex; align-items:center; justify-content:center; padding:0; }
+  .theme-toggle:hover{ border-color: var(--ink); }
+
+  nav.tabs{ display:flex; gap:2px; }
+  nav.tabs button{ background:none; border:1px solid transparent; padding: 9px 16px; font-size: 14px; font-weight: 600; color: var(--ink-soft); border-bottom: 2px solid transparent; }
+  nav.tabs button.active{ color: var(--ink); border-bottom: 2px solid var(--brass); }
+  nav.tabs button:hover{ color: var(--ink); }
+  .view{ display:none; } .view.active{ display:block; }
+
+  .save-btn{ position:absolute; top:12px; right:14px; background: var(--card-bg); border:1px solid var(--line-strong); border-radius: 12px; padding: 3px 10px; font-size: 11.5px; font-weight:600; color: var(--ink-soft); }
+  .save-btn:hover{ border-color: var(--brass); color: var(--ink); }
+  .save-btn.in-playlist{ background: var(--brass); border-color: var(--brass); color: #fff; }
+
+  .playlist-checklist{ display:flex; flex-direction:column; gap:8px; margin-bottom: 16px; max-height: 220px; overflow-y:auto; }
+  .playlist-check-row{ display:flex; align-items:center; gap:10px; font-size:14px; }
+  .playlist-check-row input{ width:16px; height:16px; }
+  .new-playlist-row{ display:flex; gap:8px; border-top:1px solid var(--line); padding-top:14px; }
+  .new-playlist-row input{ flex:1; padding: 8px 10px; border:1px solid var(--line-strong); border-radius: var(--radius); background:#fff; }
+
+  .playlist-grid{ display:flex; flex-direction:column; gap:12px; }
+  .playlist-card{ background: var(--card-bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; display:flex; justify-content:space-between; align-items:center; gap:14px; }
+  .playlist-card-main{ cursor:pointer; flex:1; }
+  .playlist-card .entry-title{ font-family: var(--serif); font-size: 17px; font-weight:600; margin:0 0 3px; }
+  .playlist-card .playlist-count{ font-size: 12.5px; color: var(--ink-soft); }
+  .playlist-card-actions{ display:flex; gap:8px; }
+  .icon-btn{ background:none; border:1px solid var(--line-strong); border-radius: var(--radius); padding: 5px 10px; font-size:12px; color: var(--ink-soft); }
+  .icon-btn:hover{ color: var(--ink); border-color: var(--ink); }
+
+  .playlist-detail-head{ display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom: 20px; flex-wrap:wrap; }
+  .back-link{ background:none; border:none; color: var(--ink-soft); font-size:13px; padding:0; text-decoration:underline; margin-bottom:10px; }
+  .rename-row{ display:flex; gap:8px; align-items:center; }
+  .rename-row input{ font-family: var(--serif); font-size: 22px; padding: 4px 8px; border:1px solid var(--line-strong); border-radius: var(--radius); background:#fff; color:var(--ink); }
 </style>
 </head>
 <body>
 <div id="app">
   <header class="masthead">
     <div class="masthead-title">Stacks <small>a research library</small></div>
+    <nav class="tabs">
+      <button data-view="library" class="active">Library</button>
+      <button data-view="playlists">Playlists</button>
+    </nav>
     <div class="util-row">
       <span class="storage-badge">Synced with your Google Sheet</span>
       <button class="util-btn" id="refreshBtn">Refresh</button>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">☾</button>
     </div>
   </header>
 
   <main>
-    <section>
+    <section class="view active" id="view-library">
       <h2 class="view-title">Library</h2>
       <p class="view-sub">Add, edit, or remove entries directly in your Google Sheet — this reads it live.</p>
 
@@ -141,6 +192,28 @@
         </div>
       </div>
     </section>
+
+    <section class="view" id="view-playlists">
+      <div id="playlistsListView">
+        <h2 class="view-title">Playlists</h2>
+        <p class="view-sub">Collect related reports together under a name you choose.</p>
+        <div class="new-playlist-row" style="max-width:420px; margin-bottom:24px;">
+          <input type="text" id="newPlaylistName" placeholder="New playlist name">
+          <button class="btn" id="newPlaylistBtn">Create</button>
+        </div>
+        <div class="playlist-grid" id="playlistGrid"></div>
+      </div>
+
+      <div id="playlistDetailView" style="display:none;">
+        <button class="back-link" id="backToPlaylistsBtn">&larr; All playlists</button>
+        <div class="playlist-detail-head">
+          <div class="rename-row" id="playlistTitleRow"></div>
+          <button class="btn secondary" id="deletePlaylistBtn">Delete playlist</button>
+        </div>
+        <div class="entry-count" id="playlistEntryCount"></div>
+        <div class="card-grid" id="playlistCardGrid"></div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -148,8 +221,22 @@
 <div class="drawer" id="drawer"></div>
 <div class="toast" id="toast"></div>
 
+<div class="modal-overlay" id="playlistModal">
+  <div class="modal-box">
+    <h3 id="playlistModalTitle">Add to a playlist</h3>
+    <div class="playlist-checklist" id="playlistChecklist"></div>
+    <div class="new-playlist-row">
+      <input type="text" id="modalNewPlaylistName" placeholder="New playlist name">
+      <button class="btn secondary" id="modalNewPlaylistBtn">Create & add</button>
+    </div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn" id="playlistModalDone">Done</button>
+    </div>
+  </div>
+</div>
+
 <script>
-const state = { entries: [], filters: { search:'', types:new Set(), tags:new Set() } };
+const state = { entries: [], playlists: [], filters: { search:'', types:new Set(), tags:new Set() }, view: 'library', currentPlaylistId: null, modalEntryId: null };
 const $ = (s, r=document) => r.querySelector(s);
 const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
 const TYPE_LABEL = { pdf:'PDF', gslides:'Slides', link:'Link' };
@@ -160,12 +247,72 @@ function showToast(msg){
 }
 function escapeHtml(str){ const d=document.createElement('div'); d.textContent=str||''; return d.innerHTML; }
 
-/* ---------- API ---------- */
+/* ---------- Theme ---------- */
+function applyTheme(theme){
+  document.documentElement.dataset.theme = theme;
+  $('#themeToggle').textContent = theme === 'dark' ? '☀' : '☾';
+  localStorage.setItem('stacks-theme', theme);
+}
+$('#themeToggle').addEventListener('click', () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+});
+applyTheme(localStorage.getItem('stacks-theme') || 'light');
+
+/* ---------- Nav ---------- */
+$$('nav.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    $$('nav.tabs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    $$('.view').forEach(v=>v.classList.remove('active'));
+    $('#view-' + btn.dataset.view).classList.add('active');
+    state.view = btn.dataset.view;
+    if(btn.dataset.view === 'playlists'){ showPlaylistsList(); loadAndRenderPlaylists(); }
+  });
+});
+
+/* ---------- API: library ---------- */
 async function apiGetEntries(){
   const res = await fetch('/.netlify/functions/library');
   const data = await res.json();
   if(!res.ok) throw new Error(data.error || 'Could not load the library');
   return (data.entries || []).map(e => ({ ...e, id: e.row }));
+}
+
+/* ---------- API: playlists ---------- */
+async function apiGetPlaylists(){
+  const res = await fetch('/.netlify/functions/playlists');
+  const data = await res.json();
+  if(!res.ok) throw new Error(data.error || 'Could not load playlists');
+  return data.playlists || [];
+}
+async function apiCreatePlaylist(name){
+  const res = await fetch('/.netlify/functions/playlists', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ name }) });
+  const data = await res.json();
+  if(!res.ok) throw new Error(data.error || 'Could not create playlist');
+  return data.playlist;
+}
+async function apiRenamePlaylist(id, name){
+  const res = await fetch('/.netlify/functions/playlists', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id, action:'rename', name }) });
+  const data = await res.json();
+  if(!res.ok) throw new Error(data.error || 'Could not rename playlist');
+  return data.playlist;
+}
+async function apiAddRow(id, row){
+  const res = await fetch('/.netlify/functions/playlists', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id, action:'addRow', row }) });
+  const data = await res.json();
+  if(!res.ok) throw new Error(data.error || 'Could not update playlist');
+  return data.playlist;
+}
+async function apiRemoveRow(id, row){
+  const res = await fetch('/.netlify/functions/playlists', { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id, action:'removeRow', row }) });
+  const data = await res.json();
+  if(!res.ok) throw new Error(data.error || 'Could not update playlist');
+  return data.playlist;
+}
+async function apiDeletePlaylist(id){
+  const res = await fetch('/.netlify/functions/playlists?id=' + encodeURIComponent(id), { method:'DELETE' });
+  return res.json();
 }
 
 /* ---------- Library ---------- */
@@ -225,7 +372,9 @@ function renderCards(){
     const card = document.createElement('div');
     card.className = 'entry-card';
     const date = entry.createdAt ? new Date(entry.createdAt).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }) : '';
+    const inAnyPlaylist = state.playlists.some(p => p.rows.includes(entry.id));
     card.innerHTML = `
+      <button class="save-btn ${inAnyPlaylist ? 'in-playlist' : ''}" data-save-btn>${inAnyPlaylist ? '✓ Saved' : '+ Playlist'}</button>
       <div class="accession">${accessionNumber(entry)}</div>
       <div class="entry-main">
         <span class="type-glyph ${entry.linkType}">${TYPE_LABEL[entry.linkType] || entry.linkType || 'Link'}</span>
@@ -234,6 +383,7 @@ function renderCards(){
         <div class="entry-tags">${(entry.tags||[]).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}</div>
       </div>
       <div class="entry-meta">${escapeHtml(entry.contributor||'')}${entry.contributor?'<br>':''}${date}</div>`;
+    card.querySelector('[data-save-btn]').addEventListener('click', (e) => { e.stopPropagation(); openPlaylistModal(entry.id); });
     card.addEventListener('click', () => openDrawer(entry.id));
     grid.appendChild(card);
   });
@@ -249,7 +399,13 @@ async function loadAndRenderLibrary(){
 }
 $('#searchBox').addEventListener('input', (e) => { state.filters.search = e.target.value; renderCards(); });
 $('#clearFiltersBtn').addEventListener('click', () => { state.filters = { search:'', types:new Set(), tags:new Set() }; $('#searchBox').value=''; renderTypeFilters(); renderTagFilters(); renderCards(); });
-$('#refreshBtn').addEventListener('click', async () => { $('#refreshBtn').disabled = true; await loadAndRenderLibrary(); $('#refreshBtn').disabled = false; showToast('Refreshed.'); });
+$('#refreshBtn').addEventListener('click', async () => {
+  $('#refreshBtn').disabled = true;
+  await Promise.all([loadAndRenderLibrary(), loadPlaylistsOnly()]);
+  if(state.view === 'playlists'){ if(state.currentPlaylistId) renderPlaylistDetail(state.currentPlaylistId); else renderPlaylistsList(); }
+  $('#refreshBtn').disabled = false;
+  showToast('Refreshed.');
+});
 
 /* ---------- Drawer ---------- */
 function openDrawer(id){
@@ -271,16 +427,202 @@ function openDrawer(id){
       <div class="drawer-section"><h4>Added</h4><p>${date}${entry.contributor ? ' · ' + escapeHtml(entry.contributor) : ''}</p></div>
     </div>
     <div class="drawer-foot">
-      <span style="font-size:12px;color:var(--ink-soft);">To edit or remove this, update it directly in your Google Sheet.</span>
+      <button class="btn secondary" id="drawerPlaylistBtn">+ Add to playlist</button>
+      <span style="font-size:12px;color:var(--ink-soft);align-self:center;">Edit/remove this in your Sheet.</span>
     </div>`;
   drawer.querySelector('.drawer-close').addEventListener('click', closeDrawer);
+  drawer.querySelector('#drawerPlaylistBtn').addEventListener('click', () => openPlaylistModal(id));
   $('#overlay').classList.add('show'); drawer.classList.add('show');
 }
 function closeDrawer(){ $('#overlay').classList.remove('show'); $('#drawer').classList.remove('show'); }
 $('#overlay').addEventListener('click', closeDrawer);
 
+/* ---------- Playlist modal (add/remove an entry from playlists) ---------- */
+async function loadPlaylistsOnly(){
+  try{ state.playlists = await apiGetPlaylists(); }
+  catch(e){ /* silently keep whatever we had */ }
+}
+function renderPlaylistChecklist(){
+  const entry = state.entries.find(e => e.id === state.modalEntryId);
+  $('#playlistModalTitle').textContent = entry ? 'Add "' + entry.title + '" to a playlist' : 'Add to a playlist';
+  const box = $('#playlistChecklist');
+  if(!state.playlists.length){
+    box.innerHTML = '<div style="font-size:13px;color:var(--ink-soft)">No playlists yet — create one below.</div>';
+    return;
+  }
+  box.innerHTML = '';
+  state.playlists.forEach(p => {
+    const row = document.createElement('label');
+    row.className = 'playlist-check-row';
+    const checked = p.rows.includes(state.modalEntryId);
+    row.innerHTML = `<input type="checkbox" ${checked ? 'checked' : ''}> <span>${escapeHtml(p.name)}</span> <span style="color:var(--ink-soft);font-size:12px;">(${p.rows.length})</span>`;
+    row.querySelector('input').addEventListener('change', async (e) => {
+      e.target.disabled = true;
+      try{
+        if(e.target.checked) await apiAddRow(p.id, state.modalEntryId);
+        else await apiRemoveRow(p.id, state.modalEntryId);
+        await loadPlaylistsOnly();
+        renderPlaylistChecklist();
+        renderCards();
+      }catch(err){
+        showToast("Couldn't update the playlist — try again.");
+        e.target.checked = !e.target.checked;
+        e.target.disabled = false;
+      }
+    });
+    box.appendChild(row);
+  });
+}
+async function openPlaylistModal(entryId){
+  state.modalEntryId = entryId;
+  if(!state.playlists.length) await loadPlaylistsOnly();
+  renderPlaylistChecklist();
+  $('#playlistModal').classList.add('show');
+}
+$('#playlistModalDone').addEventListener('click', () => { $('#playlistModal').classList.remove('show'); });
+$('#modalNewPlaylistBtn').addEventListener('click', async () => {
+  const name = $('#modalNewPlaylistName').value.trim();
+  if(!name){ showToast('Give the playlist a name first.'); return; }
+  $('#modalNewPlaylistBtn').disabled = true;
+  try{
+    const playlist = await apiCreatePlaylist(name);
+    await apiAddRow(playlist.id, state.modalEntryId);
+    $('#modalNewPlaylistName').value = '';
+    await loadPlaylistsOnly();
+    renderPlaylistChecklist();
+    renderCards();
+  }catch(e){
+    showToast("Couldn't create the playlist — try again.");
+  }finally{
+    $('#modalNewPlaylistBtn').disabled = false;
+  }
+});
+
+/* ---------- Playlists view ---------- */
+async function loadAndRenderPlaylists(){
+  try{
+    state.playlists = await apiGetPlaylists();
+    renderPlaylistsList();
+  }catch(e){
+    $('#playlistGrid').innerHTML = '<div class="empty-state"><strong>Could not load playlists</strong>' + escapeHtml(e.message) + '</div>';
+  }
+}
+function showPlaylistsList(){
+  state.currentPlaylistId = null;
+  $('#playlistsListView').style.display = '';
+  $('#playlistDetailView').style.display = 'none';
+}
+function renderPlaylistsList(){
+  const grid = $('#playlistGrid');
+  if(!state.playlists.length){
+    grid.innerHTML = '<div class="empty-state"><strong>No playlists yet</strong>Create one above, or use "+ Playlist" on any report in the Library.</div>';
+    return;
+  }
+  grid.innerHTML = '';
+  state.playlists.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'playlist-card';
+    card.innerHTML = `
+      <div class="playlist-card-main">
+        <p class="entry-title">${escapeHtml(p.name)}</p>
+        <p class="playlist-count">${p.rows.length} report${p.rows.length === 1 ? '' : 's'}</p>
+      </div>
+      <div class="playlist-card-actions">
+        <button class="icon-btn" data-delete>Delete</button>
+      </div>`;
+    card.querySelector('.playlist-card-main').addEventListener('click', () => openPlaylistDetail(p.id));
+    card.querySelector('[data-delete]').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if(!confirm('Delete "' + p.name + '"? This only removes the playlist, not the reports themselves.')) return;
+      await apiDeletePlaylist(p.id);
+      await loadAndRenderPlaylists();
+      showToast('Playlist deleted.');
+    });
+    grid.appendChild(card);
+  });
+}
+function openPlaylistDetail(id){
+  state.currentPlaylistId = id;
+  $('#playlistsListView').style.display = 'none';
+  $('#playlistDetailView').style.display = '';
+  renderPlaylistDetail(id);
+}
+function renderPlaylistDetail(id){
+  const playlist = state.playlists.find(p => p.id === id);
+  if(!playlist){ showPlaylistsList(); return; }
+
+  const titleRow = $('#playlistTitleRow');
+  titleRow.innerHTML = `<input type="text" id="playlistNameInput" value="${escapeHtml(playlist.name)}"><button class="btn secondary" id="savePlaylistNameBtn">Save name</button>`;
+  titleRow.querySelector('#savePlaylistNameBtn').addEventListener('click', async () => {
+    const newName = $('#playlistNameInput').value.trim();
+    if(!newName){ showToast('Playlist name cannot be empty.'); return; }
+    try{
+      await apiRenamePlaylist(id, newName);
+      await loadPlaylistsOnly();
+      renderPlaylistDetail(id);
+      showToast('Renamed.');
+    }catch(e){ showToast("Couldn't rename — try again."); }
+  });
+
+  $('#deletePlaylistBtn').onclick = async () => {
+    if(!confirm('Delete "' + playlist.name + '"? This only removes the playlist, not the reports themselves.')) return;
+    await apiDeletePlaylist(id);
+    await loadAndRenderPlaylists();
+    showPlaylistsList();
+    showToast('Playlist deleted.');
+  };
+
+  const grid = $('#playlistCardGrid');
+  const entries = playlist.rows.map(row => state.entries.find(e => e.id === row)).filter(Boolean);
+  $('#playlistEntryCount').textContent = entries.length + ' report' + (entries.length === 1 ? '' : 's');
+  grid.innerHTML = '';
+  if(!entries.length){
+    grid.innerHTML = '<div class="empty-state"><strong>Nothing here yet</strong>Add reports from the Library using "+ Playlist".</div>';
+    return;
+  }
+  entries.forEach(entry => {
+    const card = document.createElement('div');
+    card.className = 'entry-card';
+    const date = entry.createdAt ? new Date(entry.createdAt).toLocaleDateString(undefined, { year:'numeric', month:'short', day:'numeric' }) : '';
+    card.innerHTML = `
+      <button class="save-btn" data-remove>Remove</button>
+      <div class="accession">${accessionNumber(entry)}</div>
+      <div class="entry-main">
+        <span class="type-glyph ${entry.linkType}">${TYPE_LABEL[entry.linkType] || entry.linkType || 'Link'}</span>
+        <p class="entry-title">${escapeHtml(entry.title)}</p>
+        <p class="entry-tldr">${escapeHtml(entry.tldr || 'No summary yet.')}</p>
+        <div class="entry-tags">${(entry.tags||[]).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}</div>
+      </div>
+      <div class="entry-meta">${escapeHtml(entry.contributor||'')}${entry.contributor?'<br>':''}${date}</div>`;
+    card.querySelector('[data-remove]').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await apiRemoveRow(id, entry.id);
+      await loadPlaylistsOnly();
+      renderPlaylistDetail(id);
+    });
+    card.addEventListener('click', () => openDrawer(entry.id));
+    grid.appendChild(card);
+  });
+}
+$('#backToPlaylistsBtn').addEventListener('click', () => { showPlaylistsList(); renderPlaylistsList(); });
+$('#newPlaylistBtn').addEventListener('click', async () => {
+  const name = $('#newPlaylistName').value.trim();
+  if(!name){ showToast('Give the playlist a name first.'); return; }
+  $('#newPlaylistBtn').disabled = true;
+  try{
+    await apiCreatePlaylist(name);
+    $('#newPlaylistName').value = '';
+    await loadAndRenderPlaylists();
+  }catch(e){
+    showToast("Couldn't create the playlist — try again.");
+  }finally{
+    $('#newPlaylistBtn').disabled = false;
+  }
+});
+
 /* ---------- Init ---------- */
 loadAndRenderLibrary();
+loadPlaylistsOnly();
 </script>
 </body>
 </html>
