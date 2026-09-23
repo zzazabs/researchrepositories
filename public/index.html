@@ -71,12 +71,19 @@
   .filter-block{ margin-bottom: 20px; }
   .filter-block:last-child{ margin-bottom:0; }
   .filter-block h4{ font-size: 11.5px; color: var(--ink-soft); font-weight:700; margin:0 0 8px; }
+  .filter-toggle{ display:flex; align-items:center; justify-content:space-between; width:100%; background:none; border:none; padding:0; margin:0 0 8px; font-size: 11.5px; color: var(--ink-soft); font-weight:700; text-transform:none; }
+  .filter-toggle:hover{ color: var(--ink); }
+  .filter-toggle .chevron{ font-size:10px; transition: transform .15s ease; }
+  .filter-toggle.collapsed .chevron{ transform: rotate(-90deg); }
+  .filter-list.collapsed{ display:none; }
   .filter-list{ display:flex; flex-direction:column; gap: 4px; }
   .filter-tag{ display:flex; justify-content:space-between; gap:8px; background:none; border:1px solid transparent; text-align:left; padding: 4px 6px; border-radius: var(--radius); font-size: 13px; color: var(--ink); }
   .filter-tag:hover{ background: var(--paper-dark); }
   .filter-tag.active{ background: var(--brass); color:#fff; }
   .filter-tag .count{ color: var(--ink-soft); font-size: 11.5px; }
   .filter-tag.active .count{ color: rgba(255,255,255,0.8); }
+  .type-color{ background: hsl(var(--hue, 210), 42%, 85%); color: hsl(var(--hue, 210), 45%, 26%); border-color: hsl(var(--hue, 210), 35%, 68%); }
+  html[data-theme="dark"] .type-color{ background: hsl(var(--hue, 210), 30%, 22%); color: hsl(var(--hue, 210), 55%, 78%); border-color: hsl(var(--hue, 210), 25%, 34%); }
   .clear-filters{ font-size:12px; color: var(--ink-soft); background:none; border:none; padding:0; text-decoration:underline; margin-top:4px; }
 
   .entry-count{ font-size: 13px; color: var(--ink-soft); margin: 22px 0 14px; text-align:center; }
@@ -85,13 +92,13 @@
   .card-grid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:14px; padding-bottom: 60px; align-items:start; }
   .entry-card{ background: var(--card-bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; cursor:pointer; position:relative; box-shadow: 0 1px 2px rgba(35,42,54,0.06); transition: box-shadow .15s ease, transform .15s ease; display:flex; flex-direction:column; gap:9px; }
   .entry-card:hover{ box-shadow: 0 4px 14px rgba(35,42,54,0.12); transform: translateY(-2px); border-color: var(--brass); }
-  .card-label{ display:inline-flex; align-self:flex-start; font-size:10.5px; font-weight:700; letter-spacing:0.3px; padding:3px 9px; border-radius:5px; background: var(--paper-dark); color: var(--ink-soft); text-transform:uppercase; }
+  .card-label{ display:inline-flex; align-self:flex-start; font-size:10.5px; font-weight:700; letter-spacing:0.3px; padding:3px 9px; border-radius:5px; border:1px solid transparent; text-transform:uppercase; }
   .entry-title{ font-family: var(--serif); font-size:16px; font-weight:600; margin:0; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; line-height:1.32; padding-right: 26px; }
   .entry-title{ font-family: var(--serif); font-size: 19px; font-weight:600; margin:0; }
   .accession{ font-family: var(--serif); font-size: 11.5px; color: var(--ink-soft); white-space:nowrap; padding-top:3px; }
   .entry-tags{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom: 12px; }
   .tag-pill{ font-size: 11.5px; padding: 2px 9px; border-radius: 10px; background: var(--paper-dark); border: 1px solid var(--line-strong); color: var(--ink-soft); }
-  .card-tldr{ font-size: 13px; color: var(--ink-soft); margin:0; line-height:1.5; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .card-tldr{ font-family: var(--serif); font-size: 14.5px; font-style: italic; font-weight:500; color: var(--ink); margin:0; line-height:1.5; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; border-left: 2.5px solid var(--brass); padding-left: 10px; }
   .card-footer{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding-top:9px; border-top:1px solid var(--line); font-size: 11.5px; color: var(--ink-soft); }
   .card-footer-left{ display:flex; align-items:center; gap:6px; min-width:0; }
   .card-footer-left span:last-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -201,11 +208,10 @@
         <div class="library-layout">
           <div class="filter-panel">
             <div class="filter-block"><h4>Search</h4><input type="text" class="search-box" id="searchBox" placeholder="Search research..."></div>
-            <div class="filter-block"><h4>Type</h4><div class="filter-list" id="typeFilters"></div></div>
-            <div class="filter-block" id="productFilterBlock"><h4 id="productFilterLabel">Product</h4><div class="filter-list" id="productFilters"></div></div>
-            <div class="filter-block" id="topicFilterBlock" style="display:none;"><h4>Topic</h4><div class="filter-list" id="topicFilters"></div></div>
-            <div class="filter-block" id="journeyFilterBlock" style="display:none;"><h4>Journey</h4><div class="filter-list" id="journeyFilters"></div></div>
-            <div class="filter-block"><h4>Other tags</h4><div class="filter-list" id="otherFilters"></div></div>
+            <div class="filter-block"><button class="filter-toggle" data-target="typeFilters">Type <span class="chevron">▾</span></button><div class="filter-list" id="typeFilters"></div></div>
+            <div class="filter-block" id="topicFilterBlock" style="display:none;"><button class="filter-toggle" data-target="topicFilters">Topic <span class="chevron">▾</span></button><div class="filter-list" id="topicFilters"></div></div>
+            <div class="filter-block" id="journeyFilterBlock" style="display:none;"><button class="filter-toggle" data-target="journeyFilters">Journey <span class="chevron">▾</span></button><div class="filter-list" id="journeyFilters"></div></div>
+            <div class="filter-block"><button class="filter-toggle" data-target="otherFilters">Tags <span class="chevron">▾</span></button><div class="filter-list" id="otherFilters"></div></div>
             <button class="clear-filters" id="clearFiltersBtn">Clear all filters</button>
           </div>
 
@@ -264,7 +270,7 @@
 <script>
 const state = {
   entries: [], playlists: [],
-  filters: { search:'', type:null, product:null, topic:new Set(), journey:new Set(), other:new Set() },
+  filters: { search:'', type:null, topic:new Set(), journey:new Set(), other:new Set() },
   view: 'research', currentPlaylistId: null, modalEntryId: null
 };
 const $ = (s, r=document) => r.querySelector(s);
@@ -393,11 +399,17 @@ function accessionNumber(entry){
   const num = state.entries.length - idx;
   return 'No. ' + String(num).padStart(3, '0');
 }
+// Consistent color identity per Type value (research method), via a hash → hue.
+function typeHue(type){
+  const str = (type || 'unlabeled').toLowerCase();
+  let hash = 0;
+  for(let i=0; i<str.length; i++){ hash = (hash * 31 + str.charCodeAt(i)) % 360; }
+  return Math.abs(hash) % 360;
+}
 function matchesFilters(entry){
   const f = state.filters;
   const dims = parseTagDimensions(entry.tags);
   if(f.type && entry.linkType !== f.type) return false;
-  if(f.product && !dims.product.some(v => v.toLowerCase() === f.product.toLowerCase())) return false;
   if(f.topic.size && !dims.topic.some(v => f.topic.has(v))) return false;
   if(f.journey.size && !dims.journey.some(v => f.journey.has(v))) return false;
   if(f.other.size && !dims.other.some(v => f.other.has(v))) return false;
@@ -407,39 +419,14 @@ function matchesFilters(entry){
   }
   return true;
 }
-function renderProductFilters(){
-  const counts = {};
-  state.entries.forEach(e => {
-    const dims = parseTagDimensions(e.tags);
-    const bucket = dims.product.length ? dims.product : dims.other; // fallback: no product: convention used yet
-    bucket.forEach(v => counts[v] = (counts[v]||0)+1);
-  });
-  const usingFallback = !state.entries.some(e => parseTagDimensions(e.tags).product.length);
-  $('#productFilterLabel').textContent = usingFallback ? 'Top tags' : 'Product';
-  const keys = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,10);
-  const box = $('#productFilters'); box.innerHTML = '';
-  if(!keys.length){ $('#productFilterBlock').style.display = 'none'; return; }
-  $('#productFilterBlock').style.display = '';
-  keys.forEach(val => {
-    const btn = document.createElement('button');
-    btn.className = 'filter-tag' + (state.filters.product === val ? ' active' : '');
-    btn.innerHTML = '<span></span><span class="count"></span>';
-    btn.querySelector('span').textContent = val;
-    btn.querySelector('.count').textContent = counts[val];
-    btn.addEventListener('click', () => {
-      state.filters.product = state.filters.product === val ? null : val;
-      renderProductFilters(); renderCards();
-    });
-    box.appendChild(btn);
-  });
-}
 function renderTypeFilters(){
   const counts = {};
   state.entries.forEach(e => { const t = e.linkType || 'Unlabeled'; counts[t] = (counts[t]||0)+1; });
   const box = $('#typeFilters'); box.innerHTML = '';
   Object.keys(counts).sort().forEach(type => {
     const btn = document.createElement('button');
-    btn.className = 'filter-tag' + (state.filters.type === type ? ' active' : '');
+    btn.className = 'filter-tag type-color' + (state.filters.type === type ? ' active' : '');
+    btn.style.setProperty('--hue', typeHue(type));
     btn.innerHTML = '<span></span><span class="count"></span>';
     btn.querySelector('span').textContent = type;
     btn.querySelector('.count').textContent = counts[type];
@@ -489,8 +476,14 @@ function renderOtherFilters(){
     box.appendChild(btn);
   });
 }
+$$('.filter-toggle').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const list = document.getElementById(btn.dataset.target);
+    btn.classList.toggle('collapsed');
+    list.classList.toggle('collapsed');
+  });
+});
 function renderAllFilters(){
-  renderProductFilters();
   renderTypeFilters();
   renderDimensionFilters('topic', 'topicFilterBlock', 'topicFilters');
   renderDimensionFilters('journey', 'journeyFilterBlock', 'journeyFilters');
@@ -511,7 +504,7 @@ function cardHtml(entry, removeMode){
   return `
     ${actionBtn}
     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-      <span class="card-label">${escapeHtml(entry.linkType || 'Research')}</span>
+      <span class="card-label type-color" style="--hue:${typeHue(entry.linkType)}">${escapeHtml(entry.linkType || 'Research')}</span>
       ${status ? `<span class="status-badge ${status}">${status.replace('-', ' ')}</span>` : ''}
     </div>
     <p class="entry-title">${escapeHtml(entry.title)}</p>
@@ -550,7 +543,7 @@ async function loadAndRenderLibrary(){
 }
 $('#searchBox').addEventListener('input', (e) => { state.filters.search = e.target.value; renderCards(); });
 $('#clearFiltersBtn').addEventListener('click', () => {
-  state.filters = { search: state.filters.search, type:null, product:null, topic:new Set(), journey:new Set(), other:new Set() };
+  state.filters = { search: state.filters.search, type:null, topic:new Set(), journey:new Set(), other:new Set() };
   renderAllFilters(); renderCards();
 });
 $('#refreshBtn').addEventListener('click', async () => {
@@ -601,7 +594,7 @@ function openDrawer(id){
       <div class="drawer-section">
         <h4>Research information</h4>
         <dl class="info-grid">
-          <div><dt>Type</dt><dd>${escapeHtml(entry.linkType) || '—'}</dd></div>
+          <div><dt>Type</dt><dd>${entry.linkType ? `<span style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:hsl(${typeHue(entry.linkType)},50%,45%);"></span>${escapeHtml(entry.linkType)}` : '—'}</dd></div>
           <div><dt>Contributor</dt><dd>${escapeHtml(entry.contributor) || '—'}</dd></div>
           <div><dt>Created</dt><dd>${fullDate(entry.createdAt)}</dd></div>
           <div><dt>Updated</dt><dd>${fullDate(entry.updatedAt)}</dd></div>
