@@ -1,0 +1,9 @@
+{
+  "name": "stacks-research-library",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A personal research library — browse a Google Sheet, plus your own playlists stored via Netlify Blobs.",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
