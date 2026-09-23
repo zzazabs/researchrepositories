@@ -60,7 +60,8 @@ export default async (req) => {
         tags: (r[6] || '').split(',').map((t) => t.trim()).filter(Boolean),
         contributor: r[7] || '',
         createdAt: r[8] || '',
-        updatedAt: r[9] || ''
+        updatedAt: r[9] || '',
+        topics: (r[10] || '').split(',').map((t) => t.trim()).filter(Boolean)
       });
     });
     entries.reverse(); // most recently added row shows first

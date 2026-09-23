@@ -2,9 +2,9 @@
 
 A research repository built around one question: *"I have a problem —
 can I find existing evidence that helps?"* It reads from a published
-Google Sheet (no login), lets you search and browse by product/topic,
-and surfaces related research automatically by shared tags. Playlists
-let you collect related reports under your own name.
+Google Sheet (no login), lets you search and filter by type and topic,
+and surfaces related research automatically by shared tags/topics.
+Playlists let you collect related reports under your own name.
 
 ## What's in here
 
@@ -16,27 +16,32 @@ netlify.toml                    tells Netlify where things are
 package.json                    dependency for playlist storage
 ```
 
-## The sheet — same structure as before
+## The sheet — one new column added at the end
 
-`Title | Link | Type | TLDR | Objective | Summary | Tags | Contributor | Created At | Updated At`
+`Title | Link | Type | TLDR | Objective | Summary | Tags | Contributor | Created At | Updated At | Topic`
 
-Two meanings shifted slightly, values only — no column changes:
+**Add "Topic" as an 11th column, after "Updated At"** — appending it at
+the end keeps every existing column's position unchanged, so nothing
+else in the sheet needs to move.
 
+- **Topic** is what drives color-coding and the Topic filter now. Put
+  one or more values in the cell, comma-separated if more than one
+  (e.g. `Music, Identity`). Each distinct topic value gets its own
+  consistent color, generated from the text — no palette to maintain
+  by hand.
 - **Type** now means *research method* (Survey, Usability, Desk
   Research, Workshop, Competitive, Framework, etc.), not file format.
-  Use whatever value makes sense to you; the app just displays and
-  filters on whatever text is there.
-- **Tags** work exactly as before (plain, comma-separated) — but now
-  optionally support a lightweight convention for richer filtering:
-  - `product:pricing` → shows under **Browse by product** on the homepage
-  - `topic:value` → shows under the **Topic** filter
+  It's a plain filter now (multiselect, no color) — Topic carries the
+  color identity instead, since Type values were getting too varied
+  and specific to read as colors cleanly.
+- **Tags** still work exactly as before (plain, comma-separated), with
+  one optional lightweight convention still supported for anyone who
+  already used it:
   - `journey:evaluate` → shows under the **Journey** filter
-  - anything without a prefix (`checkout`, `onboarding`, …) still works
-    exactly as before, just bucketed under **Other tags**
-
-  You don't have to retag anything existing — untagged data still
-  filters and browses fine. Add the prefixes gradually, only where they
-  help.
+  - `topic:value` → still recognized and merged into Topic filtering,
+    for backward compatibility, but going forward just use the new
+    Topic column instead
+  - anything else (`checkout`, `onboarding`, …) shows under **Tags**
 
   Two more optional tag values are recognized specially and won't show
   up as browsable tags: `needs-review` and `archived`. Add either to an
