@@ -96,6 +96,9 @@
   .filter-tag.active{ background: var(--brass); color:#fff; }
   .filter-tag .count{ color: var(--ink-soft); font-size: 11.5px; }
   .filter-tag.active .count{ color: rgba(255,255,255,0.8); }
+  .filter-tag.unavailable{ opacity:0.32; cursor:default; }
+  .filter-tag.unavailable:hover{ background:none; border-color:transparent; }
+  .filter-tag.unavailable.hue-chip{ background: var(--paper-dark) !important; color: var(--ink-soft) !important; border-color: transparent !important; }
   .hue-chip{ background: hsl(var(--hue, 210), 42%, 85%); color: hsl(var(--hue, 210), 45%, 26%); border-color: hsl(var(--hue, 210), 35%, 68%); }
   html[data-theme="dark"] .hue-chip{ background: hsl(var(--hue, 210), 30%, 22%); color: hsl(var(--hue, 210), 55%, 78%); border-color: hsl(var(--hue, 210), 25%, 34%); }
   .clear-filters{ font-size:12px; color: var(--ink-soft); background:none; border:none; padding:0; text-decoration:underline; margin-top:4px; }
@@ -432,95 +435,77 @@ function accessionNumber(entry){
   const num = state.entries.length - idx;
   return 'No. ' + String(num).padStart(3, '0');
 }
-function matchesFilters(entry){
+function matchesFiltersExcept(entry, excludeKey){
   const f = state.filters;
   const dims = parseTagDimensions(entry.tags);
-  if(f.type.size && !f.type.has(entry.linkType)) return false;
-  if(f.topic.size && !entryTopics(entry).some(v => f.topic.has(v))) return false;
-  if(f.journey.size && !dims.journey.some(v => f.journey.has(v))) return false;
-  if(f.other.size && !dims.other.some(v => f.other.has(v))) return false;
+  if(excludeKey !== 'type' && f.type.size && !f.type.has(entry.linkType)) return false;
+  if(excludeKey !== 'topic' && f.topic.size && !entryTopics(entry).some(v => f.topic.has(v))) return false;
+  if(excludeKey !== 'journey' && f.journey.size && !dims.journey.some(v => f.journey.has(v))) return false;
+  if(excludeKey !== 'other' && f.other.size && !dims.other.some(v => f.other.has(v))) return false;
   if(f.search){
     const hay = [entry.title, entry.tldr, entry.objective, entry.summary, (entry.tags||[]).join(' '), entryTopics(entry).join(' '), entry.contributor].join(' ').toLowerCase();
     if(!hay.includes(f.search.toLowerCase())) return false;
   }
   return true;
 }
-function renderTypeFilters(){
+function matchesFilters(entry){ return matchesFiltersExcept(entry, null); }
+
+// Faceted filter list: counts (and therefore which options are "live") are
+// computed against entries matching every OTHER active filter, so picking a
+// Type greys out Tags/Topics that don't actually co-occur with it, and vice
+// versa. Already-selected values stay clickable (so they can be deselected)
+// even if their live count would otherwise read as zero.
+function renderFacetFilters(cfg){
+  const allValues = new Set();
+  state.entries.forEach(e => cfg.getValues(e).forEach(v => allValues.add(v)));
+  if(cfg.blockId){
+    $('#'+cfg.blockId).style.display = allValues.size ? '' : 'none';
+    if(!allValues.size) return;
+  }
+  const crossEntries = state.entries.filter(e => matchesFiltersExcept(e, cfg.excludeKey));
   const counts = {};
-  state.entries.forEach(e => { const t = e.linkType || 'Unlabeled'; counts[t] = (counts[t]||0)+1; });
-  const box = $('#typeFilters'); box.innerHTML = '';
-  Object.keys(counts).sort().forEach(type => {
+  crossEntries.forEach(e => cfg.getValues(e).forEach(v => counts[v] = (counts[v]||0)+1));
+  const activeSet = state.filters[cfg.excludeKey];
+  let values = Array.from(allValues).sort((a,b) => (counts[b]||0) - (counts[a]||0));
+  if(cfg.limit) values = values.slice(0, cfg.limit);
+  const box = $('#'+cfg.listId); box.innerHTML = '';
+  if(!values.length){
+    box.innerHTML = '<div style="font-size:12.5px;color:var(--ink-soft)">' + (cfg.emptyText || 'None yet.') + '</div>';
+    return;
+  }
+  values.forEach(val => {
+    const count = counts[val] || 0;
+    const isActive = activeSet.has(val);
+    const unavailable = count === 0 && !isActive;
     const btn = document.createElement('button');
-    btn.className = 'filter-tag' + (state.filters.type.has(type) ? ' active' : '');
+    btn.className = 'filter-tag' + (cfg.colored ? ' hue-chip' : '') + (isActive ? ' active' : '') + (unavailable ? ' unavailable' : '');
+    if(cfg.colored) btn.style.setProperty('--hue', hueFor(val));
     btn.innerHTML = '<span></span><span class="count"></span>';
-    btn.querySelector('span').textContent = type;
-    btn.querySelector('.count').textContent = counts[type];
-    btn.addEventListener('click', () => {
-      state.filters.type.has(type) ? state.filters.type.delete(type) : state.filters.type.add(type);
-      renderTypeFilters(); renderCards();
-    });
+    btn.querySelector('span').textContent = val;
+    btn.querySelector('.count').textContent = count;
+    if(unavailable){
+      btn.disabled = true;
+      btn.title = "No results combine with your current filters";
+    } else {
+      btn.addEventListener('click', () => {
+        activeSet.has(val) ? activeSet.delete(val) : activeSet.add(val);
+        renderAllFilters(); renderCards();
+      });
+    }
     box.appendChild(btn);
   });
+}
+function renderTypeFilters(){
+  renderFacetFilters({ listId:'typeFilters', excludeKey:'type', getValues: e => [e.linkType || 'Unlabeled'], colored:false });
 }
 function renderTopicFilters(){
-  const counts = {};
-  state.entries.forEach(e => entryTopics(e).forEach(v => counts[v]=(counts[v]||0)+1));
-  const keys = Object.keys(counts);
-  $('#topicFilterBlock').style.display = keys.length ? '' : 'none';
-  if(!keys.length) return;
-  const box = $('#topicFilters'); box.innerHTML = '';
-  keys.sort((a,b)=>counts[b]-counts[a]).forEach(val => {
-    const btn = document.createElement('button');
-    btn.className = 'filter-tag hue-chip' + (state.filters.topic.has(val) ? ' active' : '');
-    btn.style.setProperty('--hue', hueFor(val));
-    btn.innerHTML = '<span></span><span class="count"></span>';
-    btn.querySelector('span').textContent = val;
-    btn.querySelector('.count').textContent = counts[val];
-    btn.addEventListener('click', () => {
-      state.filters.topic.has(val) ? state.filters.topic.delete(val) : state.filters.topic.add(val);
-      renderTopicFilters(); renderCards();
-    });
-    box.appendChild(btn);
-  });
+  renderFacetFilters({ listId:'topicFilters', blockId:'topicFilterBlock', excludeKey:'topic', getValues: entryTopics, colored:true });
 }
-function renderDimensionFilters(dimKey, blockId, listId){
-  const counts = {};
-  state.entries.forEach(e => parseTagDimensions(e.tags)[dimKey].forEach(v => counts[v]=(counts[v]||0)+1));
-  const keys = Object.keys(counts);
-  $('#'+blockId).style.display = keys.length ? '' : 'none';
-  if(!keys.length) return;
-  const box = $('#'+listId); box.innerHTML = '';
-  keys.sort((a,b)=>counts[b]-counts[a]).forEach(val => {
-    const btn = document.createElement('button');
-    btn.className = 'filter-tag' + (state.filters[dimKey].has(val) ? ' active' : '');
-    btn.innerHTML = '<span></span><span class="count"></span>';
-    btn.querySelector('span').textContent = val;
-    btn.querySelector('.count').textContent = counts[val];
-    btn.addEventListener('click', () => {
-      state.filters[dimKey].has(val) ? state.filters[dimKey].delete(val) : state.filters[dimKey].add(val);
-      renderDimensionFilters(dimKey, blockId, listId); renderCards();
-    });
-    box.appendChild(btn);
-  });
+function renderJourneyFilters(){
+  renderFacetFilters({ listId:'journeyFilters', blockId:'journeyFilterBlock', excludeKey:'journey', getValues: e => parseTagDimensions(e.tags).journey, colored:false });
 }
 function renderOtherFilters(){
-  const counts = {};
-  state.entries.forEach(e => parseTagDimensions(e.tags).other.forEach(v => counts[v]=(counts[v]||0)+1));
-  const keys = Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).slice(0,30);
-  const box = $('#otherFilters'); box.innerHTML = '';
-  if(!keys.length){ box.innerHTML = '<div style="font-size:12.5px;color:var(--ink-soft)">No tags yet.</div>'; return; }
-  keys.forEach(val => {
-    const btn = document.createElement('button');
-    btn.className = 'filter-tag' + (state.filters.other.has(val) ? ' active' : '');
-    btn.innerHTML = '<span></span><span class="count"></span>';
-    btn.querySelector('span').textContent = val;
-    btn.querySelector('.count').textContent = counts[val];
-    btn.addEventListener('click', () => {
-      state.filters.other.has(val) ? state.filters.other.delete(val) : state.filters.other.add(val);
-      renderOtherFilters(); renderCards();
-    });
-    box.appendChild(btn);
-  });
+  renderFacetFilters({ listId:'otherFilters', excludeKey:'other', getValues: e => parseTagDimensions(e.tags).other, colored:false, limit:30, emptyText:'No tags yet.' });
 }
 $$('.filter-toggle').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -532,7 +517,7 @@ $$('.filter-toggle').forEach(btn => {
 function renderAllFilters(){
   renderTypeFilters();
   renderTopicFilters();
-  renderDimensionFilters('journey', 'journeyFilterBlock', 'journeyFilters');
+  renderJourneyFilters();
   renderOtherFilters();
 }
 
@@ -594,7 +579,7 @@ async function loadAndRenderLibrary(){
     $('#entryCount').textContent = '';
   }
 }
-$('#searchBox').addEventListener('input', (e) => { state.filters.search = e.target.value; renderCards(); });
+$('#searchBox').addEventListener('input', (e) => { state.filters.search = e.target.value; renderAllFilters(); renderCards(); });
 $('#clearFiltersBtn').addEventListener('click', () => {
   state.filters = { search: state.filters.search, type:new Set(), topic:new Set(), journey:new Set(), other:new Set() };
   renderAllFilters(); renderCards();
