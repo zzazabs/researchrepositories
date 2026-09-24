@@ -19,35 +19,39 @@ netlify.toml                    tells Netlify where things are
 package.json                    dependency for playlist storage
 ```
 
-## The sheet — one new column added at the end
+## The sheet — exact column order
 
-`Title | Link | Type | TLDR | Objective | Summary | Tags | Contributor | Created At | Updated At | Topic`
+`Title | Link | Type | Topic | Tags | TLDR | Objective | Summary | Contributor | Created At | Updated At`
 
-**Add "Topic" as an 11th column, after "Updated At"** — appending it at
-the end keeps every existing column's position unchanged, so nothing
-else in the sheet needs to move.
+**Topic sits right after Type**, as its own column — this is what
+actually gets read now, matching how the sheet is laid out in practice.
+If your sheet has Topic somewhere else, either move it to this position
+or tell me where it actually is and I'll adjust `library.mjs` and
+`ask.mjs` to match.
 
-- **Topic** is what drives color-coding and the Topic filter now. Put
-  one or more values in the cell, comma-separated if more than one
-  (e.g. `Music, Identity`). Each distinct topic value gets its own
-  consistent color, generated from the text — no palette to maintain
-  by hand.
-- **Type** now means *research method* (Survey, Usability, Desk
-  Research, Workshop, Competitive, Framework, etc.), not file format.
-  It's a plain filter now (multiselect, no color) — Topic carries the
-  color identity instead, since Type values were getting too varied
-  and specific to read as colors cleanly.
-- **Tags** still work exactly as before (plain, comma-separated), with
-  one optional lightweight convention still supported for anyone who
-  already used it:
-  - `journey:evaluate` → shows under the **Journey** filter
-  - `topic:value` → still recognized and merged into Topic filtering,
-    for backward compatibility, but going forward just use the new
-    Topic column instead
-  - anything else (`checkout`, `onboarding`, …) shows under **Tags**
+- **Type** (tier 1) is the top-level filter — research method (Survey,
+  Usability, Desk Research, Workshop, Competitive, Framework, etc.), not
+  file format. Plain, multiselect, no color.
+- **Topic** (tier 2) is a child of Type — narrowed by whichever Type(s)
+  you've picked, but unaffected by Tags selections. Put one or more
+  values in the cell, comma-separated if more than one (e.g. `Music,
+  Identity`). Each distinct topic value gets its own consistent color,
+  generated from the text.
+- **Tags** (tier 3) is a child of both Type and Topic — narrowed by
+  both. Plain, comma-separated, same as always.
 
-  Two more optional tag values are recognized specially and won't show
-  up as browsable tags: `needs-review` and `archived`. Add either to an
+Filtering only ever flows downward: picking a Type narrows Topic and
+Tags; picking a Topic narrows Tags; picking a Tag narrows nothing above
+it. So Type's own list never changes based on what you've picked in
+Topic or Tags, and Topic's list never changes based on what you've
+picked in Tags.
+
+One optional legacy convention still works inside the Tags cell:
+`topic:value` is merged into Topic filtering (for anyone who tagged
+this way before the Topic column existed) — going forward just use the
+Topic column instead. Two more optional tag values are recognized
+specially and won't show up as browsable tags: `needs-review` and
+`archived`. Add either to an `archived`. Add either to an
   entry's Tags cell and a small status badge appears on that entry (not
   forced onto every card).
 
@@ -128,12 +132,8 @@ Gemini itself returns, is logged there.
   number, so deleting a row also quietly drops it from any playlist.
 - **Dark mode** is a per-browser preference (`localStorage`), toggled
   with the icon in the header.
-- **Filters are hierarchical.** Type is the top-level facet — its
-  options always reflect your full library (narrowed only by search
-  text), never by what you've picked in Topic/Journey/Tags. Those three
-  narrow each other and are narrowed by Type, but nothing feeds back up
-  to Type. So picking a Type eliminates irrelevant Tags below it, but
-  picking a Tag never changes what Types are available.
+- **Filters are a strict Type → Topic → Tags chain** (see "The sheet"
+  section above for the full explanation).
 - **Publishing has a short delay.** Google refreshes a published CSV
   every few minutes, not instantly — a change you just made might not
   show until you wait a bit and hit Refresh.

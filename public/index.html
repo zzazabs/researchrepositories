@@ -239,7 +239,6 @@
             <div class="filter-block"><h4>Search</h4><input type="text" class="search-box" id="searchBox" placeholder="Search research..."></div>
             <div class="filter-block"><button class="filter-toggle" data-target="typeFilters">Type <span class="chevron">▾</span></button><div class="filter-list" id="typeFilters"></div></div>
             <div class="filter-block" id="topicFilterBlock" style="display:none;"><button class="filter-toggle" data-target="topicFilters">Topic <span class="chevron">▾</span></button><div class="filter-list" id="topicFilters"></div></div>
-            <div class="filter-block" id="journeyFilterBlock" style="display:none;"><button class="filter-toggle" data-target="journeyFilters">Journey <span class="chevron">▾</span></button><div class="filter-list" id="journeyFilters"></div></div>
             <div class="filter-block"><button class="filter-toggle" data-target="otherFilters">Tags <span class="chevron">▾</span></button><div class="filter-list" id="otherFilters"></div></div>
             <button class="clear-filters" id="clearFiltersBtn">Clear all filters</button>
           </div>
@@ -312,7 +311,7 @@
 <script>
 const state = {
   entries: [], playlists: [],
-  filters: { search:'', type:new Set(), topic:new Set(), journey:new Set(), other:new Set() },
+  filters: { search:'', type:new Set(), topic:new Set(), other:new Set() },
   view: 'research', currentPlaylistId: null, modalEntryId: null
 };
 const $ = (s, r=document) => r.querySelector(s);
@@ -336,20 +335,19 @@ function fullDate(iso){
   return d.toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' });
 }
 
-/* ---------- Taxonomy: optional product:/topic:/journey: prefixes on plain tags ---------- */
-// A tag like "product:pricing" is bucketed as a Product-dimension tag valued "pricing".
-// A tag like "checkout" (no prefix) stays a plain/"other" tag — fully backward compatible.
+/* ---------- Taxonomy: Tags column, plus a legacy "topic:" tag-prefix convention ---------- */
+// A tag like "topic:value" is treated as a legacy Topic tag (merged with the
+// real Topic column in entryTopics below, for anyone who tagged this way
+// before the column existed). Anything else stays a plain/"other" tag.
 function parseTagDimensions(tags){
-  const dims = { product: [], topic: [], journey: [], other: [] };
+  const dims = { topic: [], other: [] };
   (tags||[]).forEach(t => {
     const idx = t.indexOf(':');
     if(idx > -1){
       const dim = t.slice(0, idx).trim().toLowerCase();
       const val = t.slice(idx+1).trim();
       if(!val) return;
-      if(dim === 'product' || dim === 'area') dims.product.push(val);
-      else if(dim === 'topic') dims.topic.push(val);
-      else if(dim === 'journey') dims.journey.push(val);
+      if(dim === 'topic') dims.topic.push(val);
       else dims.other.push(t);
     } else if(t.toLowerCase() === 'needs-review' || t.toLowerCase() === 'archived' || t.toLowerCase() === 'current'){
       // status convention, handled separately — don't show as a browsable tag
@@ -465,7 +463,6 @@ function matchesFiltersExcept(entry, excludeKey){
   const dims = parseTagDimensions(entry.tags);
   if(excludeKey !== 'type' && f.type.size && !f.type.has(entry.linkType)) return false;
   if(excludeKey !== 'topic' && f.topic.size && !entryTopics(entry).some(v => f.topic.has(v))) return false;
-  if(excludeKey !== 'journey' && f.journey.size && !dims.journey.some(v => f.journey.has(v))) return false;
   if(excludeKey !== 'other' && f.other.size && !dims.other.some(v => f.other.has(v))) return false;
   if(f.search){
     const hay = [entry.title, entry.tldr, entry.objective, entry.summary, (entry.tags||[]).join(' '), entryTopics(entry).join(' '), entry.contributor].join(' ').toLowerCase();
@@ -474,9 +471,6 @@ function matchesFiltersExcept(entry, excludeKey){
   return true;
 }
 function matchesFilters(entry){ return matchesFiltersExcept(entry, null); }
-// Type is the top-level facet: its own counts are computed from the full
-// dataset (narrowed only by search), never by Topic/Journey/Tags — those are
-// children of Type, not siblings, so selecting them shouldn't feed back up.
 function matchesSearchOnly(entry){
   const f = state.filters;
   if(f.search){
@@ -485,12 +479,25 @@ function matchesSearchOnly(entry){
   }
   return true;
 }
+// Strict 3-tier hierarchy — Type (tier 1) → Topic (tier 2) → Tags (tier 3).
+// Type: counts from the full dataset, narrowed only by search — nothing below it feeds back up.
+// Topic: counts narrowed by Type + search only — Tags selections don't narrow Topic.
+// Tags: counts narrowed by Type + Topic + search (the default matchesFiltersExcept already does this).
+function matchesTypeAndSearchOnly(entry){
+  const f = state.filters;
+  if(f.type.size && !f.type.has(entry.linkType)) return false;
+  if(f.search){
+    const hay = [entry.title, entry.tldr, entry.objective, entry.summary, (entry.tags||[]).join(' '), entryTopics(entry).join(' '), entry.contributor].join(' ').toLowerCase();
+    if(!hay.includes(f.search.toLowerCase())) return false;
+  }
+  return true;
+}
 
 // Faceted filter list: counts (and therefore which options are "live") are
-// computed against entries matching every OTHER active filter (via cfg.countFilter,
-// defaulting to matchesFiltersExcept), so picking a Type greys out Tags/Topics
-// that don't actually co-occur with it. Already-selected values stay clickable
-// (so they can be deselected) even if their live count would otherwise read as zero.
+// computed against entries matching cfg.countFilter (the hierarchy rule for
+// that tier), so picking a Type greys out Topics/Tags that don't co-occur
+// with it. Already-selected values stay clickable (so they can be
+// deselected) even if their live count would otherwise read as zero.
 function renderFacetFilters(cfg){
   const allValues = new Set();
   state.entries.forEach(e => cfg.getValues(e).forEach(v => allValues.add(v)));
@@ -536,10 +543,7 @@ function renderTypeFilters(){
   renderFacetFilters({ listId:'typeFilters', excludeKey:'type', getValues: e => [e.linkType || 'Unlabeled'], colored:false, countFilter: matchesSearchOnly });
 }
 function renderTopicFilters(){
-  renderFacetFilters({ listId:'topicFilters', blockId:'topicFilterBlock', excludeKey:'topic', getValues: entryTopics, colored:true });
-}
-function renderJourneyFilters(){
-  renderFacetFilters({ listId:'journeyFilters', blockId:'journeyFilterBlock', excludeKey:'journey', getValues: e => parseTagDimensions(e.tags).journey, colored:false });
+  renderFacetFilters({ listId:'topicFilters', blockId:'topicFilterBlock', excludeKey:'topic', getValues: entryTopics, colored:true, countFilter: matchesTypeAndSearchOnly });
 }
 function renderOtherFilters(){
   renderFacetFilters({ listId:'otherFilters', excludeKey:'other', getValues: e => parseTagDimensions(e.tags).other, colored:false, limit:30, emptyText:'No tags yet.' });
@@ -554,7 +558,6 @@ $$('.filter-toggle').forEach(btn => {
 function renderAllFilters(){
   renderTypeFilters();
   renderTopicFilters();
-  renderJourneyFilters();
   renderOtherFilters();
 }
 
@@ -562,7 +565,7 @@ function cardHtml(entry, removeMode){
   const status = entryStatus(entry);
   const dims = parseTagDimensions(entry.tags);
   const topics = entryTopics(entry);
-  const plainTags = [...dims.product, ...dims.journey, ...dims.other];
+  const plainTags = [...dims.other];
   const combined = [
     ...topics.map(t => ({ val: t, colored: true })),
     ...plainTags.map(t => ({ val: t, colored: false }))
@@ -618,7 +621,7 @@ async function loadAndRenderLibrary(){
 }
 $('#searchBox').addEventListener('input', (e) => { state.filters.search = e.target.value; renderAllFilters(); renderCards(); });
 $('#clearFiltersBtn').addEventListener('click', () => {
-  state.filters = { search: state.filters.search, type:new Set(), topic:new Set(), journey:new Set(), other:new Set() };
+  state.filters = { search: state.filters.search, type:new Set(), topic:new Set(), other:new Set() };
   renderAllFilters(); renderCards();
 });
 $('#refreshBtn').addEventListener('click', async () => {
@@ -653,7 +656,7 @@ function openDrawer(id){
   const status = entryStatus(entry);
   const dims = parseTagDimensions(entry.tags);
   const topics = entryTopics(entry);
-  const plainTags = [...dims.product, ...dims.journey, ...dims.other];
+  const plainTags = [...dims.other];
   const related = relatedEntries(entry);
   const drawer = $('#drawer');
   drawer.innerHTML = `

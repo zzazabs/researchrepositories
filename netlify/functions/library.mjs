@@ -54,14 +54,14 @@ export default async (req) => {
         title: r[0] || '',
         link: r[1] || '',
         linkType: r[2] || '',
-        tldr: r[3] || '',
-        objective: r[4] || '',
-        summary: r[5] || '',
-        tags: (r[6] || '').split(',').map((t) => t.trim()).filter(Boolean),
-        contributor: r[7] || '',
-        createdAt: r[8] || '',
-        updatedAt: r[9] || '',
-        topics: (r[10] || '').split(',').map((t) => t.trim()).filter(Boolean)
+        topics: (r[3] || '').split(',').map((t) => t.trim()).filter(Boolean),
+        tags: (r[4] || '').split(',').map((t) => t.trim()).filter(Boolean),
+        tldr: r[5] || '',
+        objective: r[6] || '',
+        summary: r[7] || '',
+        contributor: r[8] || '',
+        createdAt: r[9] || '',
+        updatedAt: r[10] || ''
       });
     });
     entries.reverse(); // most recently added row shows first

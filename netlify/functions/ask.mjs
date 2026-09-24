@@ -50,10 +50,10 @@ async function loadEntries() {
       row: i + 2,
       title: r[0] || '',
       linkType: r[2] || '',
-      tldr: r[3] || '',
-      objective: r[4] || '',
-      tags: (r[6] || '').split(',').map((t) => t.trim()).filter(Boolean),
-      topics: (r[10] || '').split(',').map((t) => t.trim()).filter(Boolean)
+      topics: (r[3] || '').split(',').map((t) => t.trim()).filter(Boolean),
+      tags: (r[4] || '').split(',').map((t) => t.trim()).filter(Boolean),
+      tldr: r[5] || '',
+      objective: r[6] || ''
     });
   });
   return entries;
@@ -78,6 +78,14 @@ function stripJsonFence(text) {
 async function callGemini(systemInstruction, userInput) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY is not configured on the server');
+
+  // Temporary diagnostic: log a masked preview so we can confirm the live
+  // function is actually using the key you think it's using. Safe to leave
+  // in briefly — never logs the full key.
+  console.error(
+    'ask: key preview:',
+    apiKey.slice(0, 8) + '...' + apiKey.slice(-4) + ' (length ' + apiKey.length + ')'
+  );
 
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
