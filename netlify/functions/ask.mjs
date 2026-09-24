@@ -1,5 +1,5 @@
 const CSV_URL = process.env.SHEETS_CSV_URL;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.6-flash';
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
