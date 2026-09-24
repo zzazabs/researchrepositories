@@ -21,7 +21,7 @@ package.json                    dependency for playlist storage
 
 ## The sheet — exact column order
 
-`Title | Link | Type | Topic | Tags | TLDR | Objective | Summary | Contributor | Created At | Updated At | Writer | Published by | Doc. Date`
+`Title | Writer | Doc. Date | Published by | Link | Type | Topic | Tags | TLDR | Objective | Summary | Contributor | Created At | Updated At`
 
 **Topic sits right after Type**, as its own column — this is what
 actually gets read now, matching how the sheet is laid out in practice.
@@ -39,8 +39,11 @@ or tell me where it actually is and I'll adjust `library.mjs` and
   generated from the text.
 - **Tags** (tier 3) is a child of both Type and Topic — narrowed by
   both. Plain, comma-separated, same as always.
-- **Writer, Published by, Doc. Date** are plain metadata — shown in the
-  detail view's "Research information" panel, not filterable, not sent
+- **Writer** shows as a small byline under the title on every card
+  ("by ..."), and is included in Search alongside title/TL;DR/
+  objective/summary/tags/contributor. Published by and Doc. Date are
+  plain metadata — shown in the detail view's "Research information"
+  panel, not filterable, not sent
   to the Ask librarian (they're provenance, not content, so they don't
   help judge relevance).
 

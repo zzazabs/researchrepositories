@@ -49,11 +49,11 @@ async function loadEntries() {
     entries.push({
       row: i + 2,
       title: r[0] || '',
-      linkType: r[2] || '',
-      topics: (r[3] || '').split(',').map((t) => t.trim()).filter(Boolean),
-      tags: (r[4] || '').split(',').map((t) => t.trim()).filter(Boolean),
-      tldr: r[5] || '',
-      objective: r[6] || ''
+      linkType: r[5] || '',
+      topics: (r[6] || '').split(',').map((t) => t.trim()).filter(Boolean),
+      tags: (r[7] || '').split(',').map((t) => t.trim()).filter(Boolean),
+      tldr: r[8] || '',
+      objective: r[9] || ''
     });
   });
   return entries;

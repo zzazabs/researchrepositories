@@ -52,19 +52,19 @@ export default async (req) => {
       entries.push({
         row: i + 2, // matches the sheet's actual row number, for reference
         title: r[0] || '',
-        link: r[1] || '',
-        linkType: r[2] || '',
-        topics: (r[3] || '').split(',').map((t) => t.trim()).filter(Boolean),
-        tags: (r[4] || '').split(',').map((t) => t.trim()).filter(Boolean),
-        tldr: r[5] || '',
-        objective: r[6] || '',
-        summary: r[7] || '',
-        contributor: r[8] || '',
-        createdAt: r[9] || '',
-        updatedAt: r[10] || '',
-        writer: r[11] || '',
-        publishedBy: r[12] || '',
-        docDate: r[13] || ''
+        writer: r[1] || '',
+        docDate: r[2] || '',
+        publishedBy: r[3] || '',
+        link: r[4] || '',
+        linkType: r[5] || '',
+        topics: (r[6] || '').split(',').map((t) => t.trim()).filter(Boolean),
+        tags: (r[7] || '').split(',').map((t) => t.trim()).filter(Boolean),
+        tldr: r[8] || '',
+        objective: r[9] || '',
+        summary: r[10] || '',
+        contributor: r[11] || '',
+        createdAt: r[12] || '',
+        updatedAt: r[13] || ''
       });
     });
     entries.reverse(); // most recently added row shows first
