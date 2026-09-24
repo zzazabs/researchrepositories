@@ -114,6 +114,9 @@
   .entry-title{ font-family: var(--serif); font-size: 19px; font-weight:600; margin:0; }
   .accession{ font-family: var(--serif); font-size: 11.5px; color: var(--ink-soft); white-space:nowrap; padding-top:3px; }
   .entry-tags{ display:flex; flex-wrap:wrap; gap:5px; margin-bottom: 12px; }
+  .tag-group{ margin-bottom: 12px; }
+  .tag-group .entry-tags{ margin-bottom: 4px; }
+  .tag-group-label{ display:block; font-size: 10.5px; font-weight:700; letter-spacing:0.3px; text-transform:uppercase; color: var(--ink-soft); margin-bottom: 5px; }
   .tag-pill{ font-size: 11.5px; padding: 2px 9px; border-radius: 10px; background: var(--paper-dark); border: 1px solid var(--line-strong); color: var(--ink-soft); }
   .card-tldr{ font-family: var(--serif); font-size: 13.5px; font-style: italic; font-weight:400; color: var(--ink); margin:0; line-height:1.5; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; border-left: 2.5px solid var(--brass); padding-left: 10px; }
   .card-footer{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding-top:9px; border-top:1px solid var(--line); font-size: 11.5px; color: var(--ink-soft); }
@@ -610,12 +613,10 @@ function cardHtml(entry, removeMode){
   const dims = parseTagDimensions(entry.tags);
   const topics = entryTopics(entry);
   const plainTags = [...dims.other];
-  const combined = [
-    ...topics.map(t => ({ val: t, colored: true })),
-    ...plainTags.map(t => ({ val: t, colored: false }))
-  ];
-  const visibleTags = combined.slice(0, 4);
-  const extra = combined.length - visibleTags.length;
+  const visibleTopics = topics.slice(0, 3);
+  const topicExtra = topics.length - visibleTopics.length;
+  const visibleTags = plainTags.slice(0, 4);
+  const tagExtra = plainTags.length - visibleTags.length;
   const inAnyPlaylist = state.playlists.some(p => p.rows.includes(entry.id));
   const initial = (entry.contributor || '').trim().charAt(0).toUpperCase() || '?';
   const actionBtn = removeMode
@@ -628,9 +629,8 @@ function cardHtml(entry, removeMode){
       ${status ? `<span class="status-badge ${status}">${status.replace('-', ' ')}</span>` : ''}
     </div>
     <p class="entry-title">${escapeHtml(entry.title)}</p>
-    ${visibleTags.length ? `<div class="entry-tags">${visibleTags.map(t => t.colored
-        ? `<span class="tag-pill hue-chip" style="--hue:${hueFor(t.val)}">${escapeHtml(t.val)}</span>`
-        : `<span class="tag-pill">${escapeHtml(t.val)}</span>`).join('')}${extra > 0 ? `<span class="tag-pill">+${extra}</span>` : ''}</div>` : ''}
+    ${visibleTopics.length ? `<div class="entry-tags">${visibleTopics.map(t => `<span class="tag-pill hue-chip" style="--hue:${hueFor(t)}">${escapeHtml(t)}</span>`).join('')}${topicExtra > 0 ? `<span class="tag-pill">+${topicExtra}</span>` : ''}</div>` : ''}
+    ${visibleTags.length ? `<div class="entry-tags">${visibleTags.map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}${tagExtra > 0 ? `<span class="tag-pill">+${tagExtra}</span>` : ''}</div>` : ''}
     ${entry.tldr ? `<p class="card-tldr">${escapeHtml(entry.tldr)}</p>` : ''}
     <div class="card-footer">
       <div class="card-footer-left"><span class="avatar">${escapeHtml(initial)}</span><span>${escapeHtml(entry.contributor || 'Unknown')}</span></div>
@@ -710,7 +710,9 @@ function openDrawer(id){
         <button class="drawer-close" aria-label="Close">&times;</button>
       </div>
       <h2>${escapeHtml(entry.title)}</h2>
-      <div class="entry-tags">${topics.map(t => `<span class="tag-pill hue-chip" style="--hue:${hueFor(t)}">${escapeHtml(t)}</span>`).join('')}${plainTags.map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}${status ? `<span class="status-badge ${status}">${status.replace('-', ' ')}</span>` : ''}</div>
+      ${status ? `<div style="margin-bottom:8px;"><span class="status-badge ${status}">${status.replace('-', ' ')}</span></div>` : ''}
+      ${topics.length ? `<div class="tag-group"><span class="tag-group-label">Topic</span><div class="entry-tags">${topics.map(t => `<span class="tag-pill hue-chip" style="--hue:${hueFor(t)}">${escapeHtml(t)}</span>`).join('')}</div></div>` : ''}
+      ${plainTags.length ? `<div class="tag-group"><span class="tag-group-label">Tags</span><div class="entry-tags">${plainTags.map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join('')}</div></div>` : ''}
     </div>
     <div class="drawer-body">
       ${entry.tldr ? `<blockquote class="drawer-tldr">${renderRichText(entry.tldr)}</blockquote>` : ''}
