@@ -3,14 +3,17 @@
 A research repository built around one question: *"I have a problem —
 can I find existing evidence that helps?"* It reads from a published
 Google Sheet (no login), lets you search and filter by type and topic,
-and surfaces related research automatically by shared tags/topics.
-Playlists let you collect related reports under your own name.
+surfaces related research automatically by shared tags/topics, and has
+an Ask tab that points to existing entries that might help — like a
+librarian, never a knowledge creator. Playlists let you collect related
+reports under your own name.
 
 ## What's in here
 
 ```
 public/index.html               the whole app (frontend)
 netlify/functions/library.mjs   fetches and parses your published sheet
+netlify/functions/ask.mjs       the Ask tab — suggests existing entries via Gemini
 netlify/functions/playlists.mjs your playlists, stored via Netlify Blobs
 netlify.toml                    tells Netlify where things are
 package.json                    dependency for playlist storage
@@ -70,15 +73,37 @@ netlify init
 netlify deploy --prod
 ```
 
-## 3. Add the environment variable
+## 3. Add the environment variables
 
 **Site settings → Environment variables → Add a variable:**
 
 | Key | Value |
 |---|---|
 | `SHEETS_CSV_URL` | the published CSV link from step 1 |
+| `GEMINI_API_KEY` | a free key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey) — powers the Ask tab |
 
-Redeploy after adding it (Netlify → Deploys → Trigger deploy).
+Redeploy after adding these (Netlify → Deploys → Trigger deploy).
+
+## How Ask works
+
+The Ask tab is a librarian, not a chat assistant. When you ask a
+question, the server sends Gemini only lightweight catalog data for
+every entry — title, TL;DR, objective, type, topics, tags — never the
+full Summary or the source link. Gemini's only job is to pick which
+existing rows might be relevant and say why in a short phrase; it never
+writes or paraphrases a finding. The cards it returns are your own
+data, rendered the normal way — nothing shown comes from the model
+except the one-line "why this" note under each card.
+
+If nothing in your library is relevant, it says so rather than
+stretching to fill the silence.
+
+**A note on the API itself**: this is built against Google's newer
+"Interactions API" (`generativelanguage.googleapis.com/v1beta/interactions`),
+released mid-2026 and still evolving — Google has flagged that its
+request/response shape may change. If Ask starts erroring after a
+Gemini-side update, that's the first place to look; the fix is usually
+a small adjustment to `netlify/functions/ask.mjs`, not a rebuild.
 
 ## How search and related research work
 
@@ -101,9 +126,12 @@ Redeploy after adding it (Netlify → Deploys → Trigger deploy).
   number, so deleting a row also quietly drops it from any playlist.
 - **Dark mode** is a per-browser preference (`localStorage`), toggled
   with the icon in the header.
-- **Insights** is a placeholder tab for now, disabled — the Research
-  side was the priority per the product brief. Happy to build it out
-  next once Research is dialed in.
+- **Filters are hierarchical.** Type is the top-level facet — its
+  options always reflect your full library (narrowed only by search
+  text), never by what you've picked in Topic/Journey/Tags. Those three
+  narrow each other and are narrowed by Type, but nothing feeds back up
+  to Type. So picking a Type eliminates irrelevant Tags below it, but
+  picking a Tag never changes what Types are available.
 - **Publishing has a short delay.** Google refreshes a published CSV
   every few minutes, not instantly — a change you just made might not
   show until you wait a bit and hit Refresh.
