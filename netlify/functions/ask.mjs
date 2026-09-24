@@ -1,5 +1,5 @@
 const CSV_URL = process.env.SHEETS_CSV_URL;
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -79,25 +79,25 @@ async function callGemini(systemInstruction, userInput) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error('GEMINI_API_KEY is not configured on the server');
 
-  const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-    body: JSON.stringify({
-      model: GEMINI_MODEL,
-      input: userInput,
-      system_instruction: systemInstruction,
-      store: false
-    })
-  });
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify({
+        system_instruction: { parts: [{ text: systemInstruction }] },
+        contents: [{ role: 'user', parts: [{ text: userInput }] }]
+      })
+    }
+  );
 
   if (!res.ok) {
     const errText = await res.text();
     throw new Error('Gemini API error ' + res.status + ': ' + errText.slice(0, 400));
   }
   const data = await res.json();
-  const modelStep = (data.steps || []).find((s) => s.type === 'model_output');
-  if (!modelStep) return '';
-  return (modelStep.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+  const parts = data.candidates?.[0]?.content?.parts || [];
+  return parts.map((p) => p.text || '').join('');
 }
 
 export default async (req) => {

@@ -98,12 +98,14 @@ except the one-line "why this" note under each card.
 If nothing in your library is relevant, it says so rather than
 stretching to fill the silence.
 
-**A note on the API itself**: this is built against Google's newer
-"Interactions API" (`generativelanguage.googleapis.com/v1beta/interactions`),
-released mid-2026 and still evolving — Google has flagged that its
-request/response shape may change. If Ask starts erroring after a
-Gemini-side update, that's the first place to look; the fix is usually
-a small adjustment to `netlify/functions/ask.mjs`, not a rebuild.
+**A note on the API itself**: this calls Google's classic `generateContent`
+endpoint (`generativelanguage.googleapis.com/v1beta/models/.../generateContent`),
+not the newer "Interactions API" — the newer one is still maturing and
+gave inconsistent results with the current `AQ.`-format API keys during
+testing. `generateContent` is older but far more stable and better
+documented. If Ask ever errors, check the Netlify function logs for
+`ask` first (Logs → Functions) — the real error, including anything
+Gemini itself returns, is logged there.
 
 ## How search and related research work
 
