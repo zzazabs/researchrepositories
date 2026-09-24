@@ -61,7 +61,10 @@ export default async (req) => {
         summary: r[7] || '',
         contributor: r[8] || '',
         createdAt: r[9] || '',
-        updatedAt: r[10] || ''
+        updatedAt: r[10] || '',
+        writer: r[11] || '',
+        publishedBy: r[12] || '',
+        docDate: r[13] || ''
       });
     });
     entries.reverse(); // most recently added row shows first

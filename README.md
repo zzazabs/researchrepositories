@@ -21,7 +21,7 @@ package.json                    dependency for playlist storage
 
 ## The sheet — exact column order
 
-`Title | Link | Type | Topic | Tags | TLDR | Objective | Summary | Contributor | Created At | Updated At`
+`Title | Link | Type | Topic | Tags | TLDR | Objective | Summary | Contributor | Created At | Updated At | Writer | Published by | Doc. Date`
 
 **Topic sits right after Type**, as its own column — this is what
 actually gets read now, matching how the sheet is laid out in practice.
@@ -39,6 +39,10 @@ or tell me where it actually is and I'll adjust `library.mjs` and
   generated from the text.
 - **Tags** (tier 3) is a child of both Type and Topic — narrowed by
   both. Plain, comma-separated, same as always.
+- **Writer, Published by, Doc. Date** are plain metadata — shown in the
+  detail view's "Research information" panel, not filterable, not sent
+  to the Ask librarian (they're provenance, not content, so they don't
+  help judge relevance).
 
 Filtering only ever flows downward: picking a Type narrows Topic and
 Tags; picking a Topic narrows Tags; picking a Tag narrows nothing above
@@ -87,6 +91,26 @@ netlify deploy --prod
 | `GEMINI_API_KEY` | a free key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey) — powers the Ask tab |
 
 Redeploy after adding these (Netlify → Deploys → Trigger deploy).
+
+## Formatting in Objective / Summary / TL;DR
+
+Paragraph breaks and blank lines you type in a cell (Alt+Enter, or
+multiple lines) now render properly in the detail view — plain HTML
+used to collapse them, that's fixed.
+
+Google Sheets' own **Bold** button doesn't survive a CSV export (CSV is
+plain text only), so instead the app recognizes a small set of
+markdown-style symbols typed directly in the cell:
+
+| Type this | Get this |
+|---|---|
+| `**bold**` | **bold** |
+| `*italic*` or `_italic_` | *italic* |
+| `# Heading`, `## Heading`, `### Heading` (own line) | a heading |
+| `- item` (each on its own line) | a bullet list |
+
+This only applies to Objective, Summary, and TL;DR in the detail view —
+card previews stay plain text so truncation keeps working cleanly.
 
 ## How Ask works
 
