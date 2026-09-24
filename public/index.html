@@ -879,7 +879,7 @@ function setAskStatus(html, spinning){
 async function apiAsk(question){
   const res = await fetch('/.netlify/functions/ask', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ question }) });
   const data = await res.json();
-  if(!res.ok) throw new Error(data.error || 'Ask failed');
+  if(!res.ok) throw new Error((data.error || 'Ask failed') + (data.detail ? ' — ' + data.detail : ''));
   return data;
 }
 function renderAskResults(results){

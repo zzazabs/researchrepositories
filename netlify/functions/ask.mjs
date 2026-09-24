@@ -117,6 +117,7 @@ export default async (req) => {
   try {
     entries = await loadEntries();
   } catch (err) {
+    console.error('ask: loadEntries failed:', err);
     return json({ error: 'Could not reach the published sheet', detail: String(err.message || err) }, 502);
   }
 
@@ -141,6 +142,7 @@ export default async (req) => {
     try {
       results = JSON.parse(stripJsonFence(raw));
     } catch (e) {
+      console.error('ask: could not parse model output as JSON. Raw text was:', raw);
       throw new Error('Could not parse the librarian\'s response');
     }
     if (!Array.isArray(results)) results = [];
@@ -149,6 +151,7 @@ export default async (req) => {
       .slice(0, 6);
     return json({ results });
   } catch (err) {
+    console.error('ask: request failed:', err);
     return json({ error: 'Something went wrong reaching the librarian', detail: String(err.message || err) }, 502);
   }
 };
